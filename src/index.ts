@@ -45,6 +45,7 @@ export async function handleRequest(
         url.pathname === '/favicon.png' ||
         url.pathname === '/apple-touch-icon.png' ||
         url.pathname === '/logo.png' ||
+        url.pathname === '/author-avatar.jpg' ||
         url.pathname === '/og-image.jpg' ||
         url.pathname.startsWith('/assets/'))
     ) {

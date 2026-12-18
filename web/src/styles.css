@@ -215,6 +215,32 @@ nav a.nav-cta {
 }
 nav a.nav-cta:hover { background: var(--cf-orange-btn-hover); color: #FFFFFF; }
 
+nav a.nav-author {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  padding: 0;
+  margin-left: 6px;
+  width: 34px;
+  height: 34px;
+  border-radius: var(--radius-pill);
+  border: 1.5px solid var(--divider);
+  overflow: hidden;
+  flex-shrink: 0;
+  transition: border-color 0.15s ease, transform 0.15s ease;
+}
+nav a.nav-author:hover, nav a.nav-author:focus-visible {
+  background: transparent;
+  border-color: var(--cf-orange);
+  transform: scale(1.05);
+}
+nav a.nav-author img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  display: block;
+}
+
 code {
   font-family: var(--mono);
   font-size: 0.88em;
@@ -789,6 +815,7 @@ footer {
   nav a { font-size: 13px; padding: 6px 8px; white-space: nowrap; }
   nav a.nav-hide-sm { display: none; }
   nav a.nav-cta { margin-left: 4px; padding: 7px 11px; font-size: 13px; }
+  nav a.nav-author { width: 30px; height: 30px; margin-left: 4px; }
 
   .hero { padding: 32px 0 20px; text-align: left; }
   h1 { font-size: 28px; line-height: 1.22; margin-bottom: 10px; }

@@ -5,6 +5,7 @@ import type { ReactNode } from 'react';
 export const SITE_ORIGIN = 'https://upa.i5lin.top';
 export const REPO_URL = 'https://github.com/AaronConlon/upa';
 export const UPY_REPO_URL = 'https://github.com/AaronConlon/upy';
+export const AUTHOR_X_URL = 'https://x.com/intent/follow?screen_name=aaronconlondev';
 export const DEPLOY_URL = `https://deploy.workers.cloudflare.com/?url=${REPO_URL}`;
 
 export function Layout({
@@ -51,6 +52,33 @@ export function Layout({
             >
               一键部署
             </a>
+            <Tooltip.Root>
+              <Tooltip.Trigger
+                render={
+                  <a
+                    className="nav-author"
+                    href={AUTHOR_X_URL}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    aria-label="在 X 上关注开发者 @aaronconlondev"
+                  />
+                }
+              >
+                <img
+                  src="/author-avatar.jpg"
+                  alt="开发者 AaronConlon 头像"
+                  width={30}
+                  height={30}
+                />
+              </Tooltip.Trigger>
+              <Tooltip.Portal>
+                <Tooltip.Positioner sideOffset={8}>
+                  <Tooltip.Popup className="bui-tooltip">
+                    在 X 上关注作者 @aaronconlondev
+                  </Tooltip.Popup>
+                </Tooltip.Positioner>
+              </Tooltip.Portal>
+            </Tooltip.Root>
           </nav>
         </div>
       </header>
