@@ -14,17 +14,12 @@ export function HomePage() {
     <Layout active="home">
       <section className="hero" id="downloader">
         <div className="container">
-          <div className="eyebrow">
-            <span className="pulse-dot" aria-hidden="true" />
-            Cloudflare 330+ 边缘节点加速 · 零存储零记录
-          </div>
           <h1>
             借力 Cloudflare 边缘网络，
             <span className="shimmer-text">极速下载</span> GitHub Release
           </h1>
           <p className="lead">
-            粘贴任意公开 Release 链接，请求自动路由至离你最近的 Cloudflare
-            边缘节点接力传输，直接流式写入本地硬盘，告别龟速与断流。
+            粘贴公开 Release 链接，全球边缘节点接力直存本地硬盘。
           </p>
 
           <DownloaderCard onStreamingChange={setIsStreaming} />

@@ -1,7 +1,6 @@
 import { Button } from '@base-ui/react/button';
 import { Field } from '@base-ui/react/field';
 import { Progress } from '@base-ui/react/progress';
-import { Tooltip } from '@base-ui/react/tooltip';
 import { useEffect, useRef, useState } from 'react';
 
 const DEMO_URL = 'https://github.com/AaronConlon/upy/releases/latest/download/SHA256SUMS';
@@ -325,23 +324,9 @@ export function DownloaderCard({
     <div className="download-card">
       <form id="download-form" onSubmit={handleSubmit} noValidate>
         <Field.Root name="releaseUrl">
-          <div className="card-top">
-            <Field.Label className="field-label" htmlFor="release-url">
-              粘贴 GitHub 公开 Release 下载地址
-            </Field.Label>
-            <Tooltip.Root>
-              <Tooltip.Trigger render={<span className="mode-pill" id="stream-mode-badge" tabIndex={0} />}>
-                {supportsDirectDisk ? '流式直写硬盘 · 零内存占用' : '浏览器原生流式直下 · 零内存占用'}
-              </Tooltip.Trigger>
-              <Tooltip.Portal>
-                <Tooltip.Positioner sideOffset={8}>
-                  <Tooltip.Popup className="bui-tooltip">
-                    桌面端 Chrome/Edge 边下边写硬盘，不占网页内存；Safari/移动端自动切换浏览器原生流式下载
-                  </Tooltip.Popup>
-                </Tooltip.Positioner>
-              </Tooltip.Portal>
-            </Tooltip.Root>
-          </div>
+          <Field.Label className="sr-only" htmlFor="release-url">
+            GitHub 公开 Release 下载地址
+          </Field.Label>
 
           <div className="input-row">
             <Field.Control
@@ -358,14 +343,13 @@ export function DownloaderCard({
               required
             />
             <Button id="download-btn" className="btn btn-cf" type="submit" disabled={downloading}>
-              {downloading ? '流式传输中…' : '边缘加速下载'}
+              {downloading ? '下载中…' : '立即下载'}
             </Button>
           </div>
         </Field.Root>
 
         <div className="card-actions">
           <div className="chip-group preset-group">
-            <span className="chip-label">快捷体验：</span>
             <Button
               className="btn btn-soft"
               type="button"
@@ -375,18 +359,7 @@ export function DownloaderCard({
                 inputRef.current?.focus();
               }}
             >
-              upy 校验文件
-            </Button>
-            <Button
-              className="btn btn-soft"
-              type="button"
-              data-preset="AaronConlon/upy/latest/SHA256SUMS"
-              onClick={() => {
-                setUrlValue('AaronConlon/upy/latest/SHA256SUMS');
-                inputRef.current?.focus();
-              }}
-            >
-              简写格式
+              填入示例
             </Button>
           </div>
 

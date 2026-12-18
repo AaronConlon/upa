@@ -25,7 +25,6 @@ export function Layout({
           <a className="brand" href="/">
             <img src="/favicon.svg" alt="upa 图标" width={30} height={30} />
             <span>upa</span>
-            <span className="brand-tag">Cloudflare Edge</span>
           </a>
           <nav aria-label="主导航">
             <a
