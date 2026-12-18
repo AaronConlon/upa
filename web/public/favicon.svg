@@ -1,0 +1,19 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" fill="none">
+  <defs>
+    <linearGradient id="upaBg" x1="6" y1="4" x2="58" y2="60" gradientUnits="userSpaceOnUse">
+      <stop offset="0%" stop-color="#FFA447"/>
+      <stop offset="52%" stop-color="#F38020"/>
+      <stop offset="100%" stop-color="#D44F00"/>
+    </linearGradient>
+    <linearGradient id="upaRibbon" x1="16" y1="16" x2="48" y2="48" gradientUnits="userSpaceOnUse">
+      <stop offset="0%" stop-color="#FFFFFF"/>
+      <stop offset="100%" stop-color="#FFE6CC"/>
+    </linearGradient>
+  </defs>
+  <rect width="64" height="64" rx="16" fill="url(#upaBg)"/>
+  <rect x="2" y="2" width="60" height="60" rx="14" stroke="#FFFFFF" stroke-opacity="0.28" stroke-width="1.5"/>
+  <path d="M16 25.5C16 19.7 20.7 15 26.5 15H39" stroke="#FFFFFF" stroke-opacity="0.45" stroke-width="4.5" stroke-linecap="round"/>
+  <path d="M20 26L32 38L44 26" stroke="url(#upaRibbon)" stroke-width="6" stroke-linecap="round" stroke-linejoin="round"/>
+  <path d="M20 38L32 49L44 38" stroke="#FFFFFF" stroke-opacity="0.72" stroke-width="4.5" stroke-linecap="round" stroke-linejoin="round"/>
+  <circle cx="46.5" cy="17.5" r="4.5" fill="#FFFFFF"/>
+</svg>

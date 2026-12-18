@@ -6,9 +6,14 @@ import { handleReleaseRoute } from './routes/release.js';
 import { findForbiddenQueryParam, parseAuthorizationHeader } from './security.js';
 import { FAVICON_SVG, ROBOTS_TXT, SITEMAP_XML, renderDocsHtml, renderHomeHtml } from './site.js';
 
+export interface Env {
+  ASSETS?: Fetcher;
+}
+
 export async function handleRequest(
   request: Request,
   fetchImpl?: typeof fetch,
+  env?: Env,
 ): Promise<Response> {
   try {
     if (request.method !== 'GET' && request.method !== 'HEAD') {
@@ -27,6 +32,10 @@ export async function handleRequest(
             headers: { 'Content-Type': 'application/json; charset=utf-8' },
           })
         : Response.json({ status: 'ok' });
+    }
+
+    if (env?.ASSETS && (url.pathname === '/' || url.pathname === '/docs' || url.pathname === '/docs/' || url.pathname === '/robots.txt' || url.pathname === '/sitemap.xml' || url.pathname === '/favicon.svg' || url.pathname.startsWith('/assets/'))) {
+      return env.ASSETS.fetch(request);
     }
 
     if (url.pathname === '/') {
@@ -147,7 +156,7 @@ export async function handleRequest(
 }
 
 export default {
-  async fetch(request: Request): Promise<Response> {
-    return handleRequest(request);
+  async fetch(request: Request, env: Env): Promise<Response> {
+    return handleRequest(request, undefined, env);
   },
-} satisfies ExportedHandler;
+} satisfies ExportedHandler<Env>;

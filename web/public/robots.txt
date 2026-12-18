@@ -1,0 +1,4 @@
+User-agent: *
+Allow: /
+
+Sitemap: https://upa.i5lin.top/sitemap.xml

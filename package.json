@@ -5,8 +5,9 @@
   "type": "module",
   "description": "Stateless zero-logging GitHub Release proxy on Cloudflare Workers",
   "scripts": {
-    "dev": "wrangler dev --port 17664",
-    "deploy": "wrangler deploy",
+    "build": "vite build && vite build --ssr src/entry-ssr.tsx --outDir ../dist-ssr && node scripts/prerender.mjs",
+    "dev": "pnpm run build && wrangler dev --port 17664",
+    "deploy": "pnpm run build && wrangler deploy",
     "typecheck": "tsc --noEmit",
     "test": "vitest run",
     "test:watch": "vitest",
@@ -15,8 +16,17 @@
   },
   "devDependencies": {
     "@cloudflare/workers-types": "^4.20260401.0",
+    "@types/react": "^19.3.4",
+    "@types/react-dom": "^19.3.0",
+    "@vitejs/plugin-react": "^6.3.1",
     "typescript": "^5.8.2",
+    "vite": "^8.4.4",
     "vitest": "^3.1.1",
     "wrangler": "^4.10.0"
+  },
+  "dependencies": {
+    "@base-ui/react": "^1.9.0",
+    "react": "^19.3.1",
+    "react-dom": "^19.3.1"
   }
 }
