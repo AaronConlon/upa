@@ -91,7 +91,7 @@ export function renderHomeHtml(origin: string = SITE_ORIGIN): string {
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>upa — 无状态 GitHub Release 边缘加速代理与在线流式下载</title>
-  <meta name="description" content="基于 Cloudflare Workers 的无状态、零留痕 GitHub Release 边缘代理加速服务。支持输入公开 Release 地址在浏览器内存流式代理下载（200MB 以内），并提供完整 CLI、GitHub Release API 与 upy 集成文档。">
+  <meta name="description" content="基于 Cloudflare Workers 的无状态、零留痕 GitHub Release 边缘代理加速服务。支持输入公开 Release 地址零内存流式直存本地电脑，并提供完整 CLI、GitHub Release API 与 upy 集成文档。">
   <meta name="keywords" content="GitHub Release 代理, GitHub Release 加速, Cloudflare Workers, 私有仓库 Release 下载, upa, upy">
   <meta name="robots" content="index, follow, max-snippet:-1, max-image-preview:large">
   <meta name="theme-color" content="#121215">
@@ -1012,7 +1012,7 @@ export function renderHomeHtml(origin: string = SITE_ORIGIN): string {
           <div class="eyebrow"><span class="pulse-dot" aria-hidden="true"></span>Cloudflare Workers · 无状态 · 零留痕边缘加速</div>
           <h1>GitHub Release <span class="hl-orange">边缘加速</span>代理</h1>
           <p class="lead">
-            专为开发者与 VPS 部署打造的无状态中转服务。输入任意 GitHub 公开 Release 地址，经由 Cloudflare 边缘节点<strong>流式读取到浏览器内存</strong>并在完成后自动保存（限定 200 MB 以内）；终端与 <code>upy</code> 同时支持公开与私有仓库全链路加速。
+            专为开发者与 VPS 部署打造的无状态中转服务。输入任意 GitHub 公开 Release 地址，经由 Cloudflare 边缘节点<strong>零内存流式直存本地硬盘</strong>（支持实时速率进度与大文件）；终端与 <code>upy</code> 同时支持公开与私有仓库全链路加速。
           </p>
         </div>
 
@@ -1022,7 +1022,7 @@ export function renderHomeHtml(origin: string = SITE_ORIGIN): string {
               <span class="wb-lights" aria-hidden="true"><span></span><span></span><span></span></span>
               <span>PUBLIC RELEASE STREAMING WORKBENCH</span>
             </div>
-            <span class="wb-limit">浏览器内存流式限额 ≤ 200 MB</span>
+            <span class="wb-limit" id="stream-mode-badge">零内存流式直存 · 无大小限制</span>
           </div>
 
           <div class="workbench-body">
@@ -1054,6 +1054,7 @@ export function renderHomeHtml(origin: string = SITE_ORIGIN): string {
                   <button class="btn btn-ghost-dark" type="button" data-preset="AaronConlon/upy/latest/SHA256SUMS">简写 owner/repo/latest</button>
                 </div>
                 <div class="chip-group">
+                  <button id="native-dl-btn" class="btn btn-ghost-dark" type="button">浏览器原生直下</button>
                   <button id="copy-proxy-btn" class="btn btn-ghost-dark" type="button">复制代理直链</button>
                   <button id="copy-curl-btn" class="btn btn-ghost-dark" type="button">复制 curl 命令</button>
                 </div>
@@ -1108,8 +1109,8 @@ export function renderHomeHtml(origin: string = SITE_ORIGIN): string {
         <div class="bento-2">
           <article class="bento-card">
             <span class="bento-idx">01 · STATELESS</span>
-            <h3>纯透传、零持久化存储</h3>
-            <p>不绑定任何 Cloudflare KV / D1 / R2，文件流直接从上游透传至客户端；网页端以 <code>ReadableStream</code> 分块读入内存，200 MB 双重上限校验保护标签页内存安全。</p>
+            <h3>纯透传、零存储与零内存落盘</h3>
+            <p>服务端不绑定任何 KV / D1 / R2；网页端优先通过 <code>File System Access API</code> 将响应流逐块直写硬盘（零内存堆积），不支持该 API 的浏览器自动降级为原生流式下载。</p>
           </article>
           <article class="bento-card">
             <span class="bento-idx">02 · ZERO-LOGGING</span>
@@ -1358,8 +1359,8 @@ UPY_PROXY_URL=<span class="tok-s">${safeOrigin}</span> upy release latest</pre>
         </div>
         <div class="faq-list">
           <details>
-            <summary>为什么网页端下载限制在 200 MB 以内？超过 200 MB 怎么办？</summary>
-            <p>网页端通过 <code>fetch</code> + <code>ReadableStream</code> 将文件流式读取到浏览器内存中，完成后组装 <code>Blob</code> 触发保存。为避免大文件占满标签页内存导致崩溃，网页端在检查 <code>Content-Length</code> 及流式分块读取过程中均严格限制 200 MB（209,715,200 字节）。超过 200 MB 请点击「复制 curl 命令」在终端下载，支持断点续传且无内存上限。</p>
+            <summary>网页端如何做到「零内存占用、直接流式存入本地电脑」？</summary>
+            <p>在桌面端 Chrome / Edge 等支持 <code>File System Access API</code> 的浏览器中，<code>upa</code> 会先弹出系统保存框获取文件句柄，随后通过 <code>ReadableStream</code> 边从 Cloudflare 边缘读取边写入磁盘，几乎不占内存且无 200 MB 上限；在 Safari / Firefox / 移动端则自动降级为浏览器原生流式下载（服务端返回 <code>Content-Disposition: attachment</code>），同样不占用网页内存。</p>
           </details>
           <details>
             <summary>私有仓库怎么通过 upa 下载？为什么网页不提供 Token 输入框？</summary>
@@ -1404,6 +1405,7 @@ UPY_PROXY_URL=<span class="tok-s">${safeOrigin}</span> upy release latest</pre>
       const input = document.getElementById('release-url');
       const downloadBtn = document.getElementById('download-btn');
       const routePreview = document.getElementById('route-preview');
+      const nativeDlBtn = document.getElementById('native-dl-btn');
       const copyProxyBtn = document.getElementById('copy-proxy-btn');
       const copyCurlBtn = document.getElementById('copy-curl-btn');
       const statusPanel = document.getElementById('status-panel');
@@ -1411,6 +1413,14 @@ UPY_PROXY_URL=<span class="tok-s">${safeOrigin}</span> upy release latest</pre>
       const progressFill = document.getElementById('progress-fill');
       const telemetry = document.getElementById('telemetry');
       const cancelBtn = document.getElementById('cancel-btn');
+      const modeBadge = document.getElementById('stream-mode-badge');
+
+      const supportsDirectDisk = typeof window.showSaveFilePicker === 'function';
+      if (modeBadge) {
+        modeBadge.textContent = supportsDirectDisk
+          ? 'File System API 零内存直写硬盘'
+          : '浏览器原生流式直下 · 零网页内存';
+      }
 
       let activeController = null;
 
@@ -1521,16 +1531,14 @@ UPY_PROXY_URL=<span class="tok-s">${safeOrigin}</span> upy release latest</pre>
         return fallback;
       }
 
-      function triggerBrowserSave(blob, filename) {
-        const blobUrl = URL.createObjectURL(blob);
+      function triggerNativeDownload(proxyPath, filename) {
         const link = document.createElement('a');
-        link.href = blobUrl;
+        link.href = proxyPath;
         link.download = filename;
         link.style.display = 'none';
         document.body.appendChild(link);
         link.click();
         link.remove();
-        setTimeout(() => URL.revokeObjectURL(blobUrl), 60_000);
       }
 
       async function copyText(text, btn, defaultLabel) {
@@ -1551,6 +1559,21 @@ UPY_PROXY_URL=<span class="tok-s">${safeOrigin}</span> upy release latest</pre>
           updateRoutePreview();
           input.focus();
         });
+      });
+
+      nativeDlBtn.addEventListener('click', () => {
+        const parsed = parseInputToProxy(input.value || DEMO_URL);
+        if (!parsed.ok) {
+          setStatus('error', parsed.error, '', 0);
+          return;
+        }
+        triggerNativeDownload(parsed.proxyPath, parsed.filename);
+        setStatus(
+          'success',
+          '已启动浏览器原生流式下载：' + parsed.filename,
+          '由浏览器下载管理器直接流式写入本地，不占用网页内存',
+          100
+        );
       });
 
       copyProxyBtn.addEventListener('click', () => {
@@ -1604,6 +1627,41 @@ UPY_PROXY_URL=<span class="tok-s">${safeOrigin}</span> upy release latest</pre>
           return;
         }
 
+        // Browsers without File System Access API (Safari / Firefox / Mobile):
+        // hand off directly to native browser streaming download (zero JS memory, no 200MB cap).
+        if (!supportsDirectDisk) {
+          triggerNativeDownload(parsed.proxyPath, parsed.filename);
+          setStatus(
+            'success',
+            '已交由浏览器原生流式下载：' + parsed.filename,
+            '零网页内存占用 · 请在浏览器下载栏查看进度',
+            100
+          );
+          return;
+        }
+
+        // Desktop Chromium / Edge: stream directly to disk via File System Access API (zero RAM buffering).
+        let fileHandle;
+        try {
+          fileHandle = await window.showSaveFilePicker({
+            suggestedName: parsed.filename,
+          });
+        } catch (err) {
+          if (err && err.name === 'AbortError') {
+            setStatus('error', '已取消选择保存路径。', '', 0);
+            return;
+          }
+          // Fallback to native streaming download if picker is blocked in embedded context.
+          triggerNativeDownload(parsed.proxyPath, parsed.filename);
+          setStatus(
+            'success',
+            '已切换为浏览器原生流式下载：' + parsed.filename,
+            '零网页内存占用 · 请在浏览器下载栏查看进度',
+            100
+          );
+          return;
+        }
+
         if (activeController) activeController.abort();
         const controller = new AbortController();
         activeController = controller;
@@ -1611,8 +1669,9 @@ UPY_PROXY_URL=<span class="tok-s">${safeOrigin}</span> upy release latest</pre>
         cancelBtn.hidden = false;
 
         const startedAt = performance.now();
-        setStatus('info', '正在连接 Cloudflare 边缘节点并流式拉取…', parsed.proxyPath, 6);
+        setStatus('info', '正在连接 Cloudflare 边缘节点并流式直写硬盘…', parsed.proxyPath, 5);
 
+        let writable = null;
         try {
           const res = await fetch(parsed.proxyPath, {
             method: 'GET',
@@ -1624,27 +1683,19 @@ UPY_PROXY_URL=<span class="tok-s">${safeOrigin}</span> upy release latest</pre>
             throw new Error('代理请求失败（HTTP ' + res.status + '），请确认仓库为公开且文件名正确。');
           }
 
-          const contentLengthHeader = res.headers.get('Content-Length');
-          const totalBytes = contentLengthHeader ? Number(contentLengthHeader) : NaN;
-          if (Number.isFinite(totalBytes) && totalBytes > MAX_BYTES) {
-            controller.abort();
-            throw new Error(
-              '目标文件大小 ' + formatBytes(totalBytes) + ' 超过网页 200 MB 限制，请点击「复制 curl 命令」在终端下载。'
-            );
-          }
-
           if (!res.body || typeof res.body.getReader !== 'function') {
             throw new Error('当前浏览器不支持 ReadableStream 流式读取。');
           }
 
+          const contentLengthHeader = res.headers.get('Content-Length');
+          const totalBytes = contentLengthHeader ? Number(contentLengthHeader) : NaN;
           const filename = parseFilenameFromDisposition(
             res.headers.get('Content-Disposition'),
             parsed.filename
           );
-          const contentType = res.headers.get('Content-Type') || 'application/octet-stream';
 
+          writable = await fileHandle.createWritable();
           const reader = res.body.getReader();
-          const chunks = [];
           let loaded = 0;
 
           while (true) {
@@ -1652,42 +1703,39 @@ UPY_PROXY_URL=<span class="tok-s">${safeOrigin}</span> upy release latest</pre>
             if (done) break;
             if (!value) continue;
 
+            // Write chunk directly to disk without retaining chunks in RAM.
+            await writable.write(value);
             loaded += value.byteLength;
-            if (loaded > MAX_BYTES) {
-              chunks.length = 0;
-              await reader.cancel();
-              controller.abort();
-              throw new Error('流式读取已超过 200 MB 上限并自动中止，请改用 curl 命令下载大文件。');
-            }
 
-            chunks.push(value);
             const elapsedSec = Math.max((performance.now() - startedAt) / 1000, 0.001);
             const speed = loaded / elapsedSec;
             const pct = Number.isFinite(totalBytes) && totalBytes > 0
               ? (loaded / totalBytes) * 100
-              : Math.min(92, 10 + (loaded / MAX_BYTES) * 80);
+              : Math.min(95, 10 + (loaded / MAX_BYTES) * 80);
 
             const progressText = Number.isFinite(totalBytes) && totalBytes > 0
-              ? formatBytes(loaded) + ' / ' + formatBytes(totalBytes) + ' (' + pct.toFixed(1) + '%) · ' + formatBytes(speed) + '/s'
-              : formatBytes(loaded) + ' · ' + formatBytes(speed) + '/s';
+              ? formatBytes(loaded) + ' / ' + formatBytes(totalBytes) + ' (' + pct.toFixed(1) + '%) · ' + formatBytes(speed) + '/s · 直写硬盘'
+              : formatBytes(loaded) + ' · ' + formatBytes(speed) + '/s · 直写硬盘';
 
-            setStatus('info', '正在流式读取到内存：' + filename, progressText, pct);
+            setStatus('info', '正在零内存流式写入：' + filename, progressText, pct);
           }
 
-          const blob = new Blob(chunks, { type: contentType });
-          chunks.length = 0;
-          triggerBrowserSave(blob, filename);
+          await writable.close();
+          writable = null;
 
           const totalSec = ((performance.now() - startedAt) / 1000).toFixed(2);
           setStatus(
             'success',
-            '下载完成，已触发文件保存：' + filename,
-            '总大小 ' + formatBytes(loaded) + ' · 耗时 ' + totalSec + 's · 内存已释放',
+            '流式直存完成：' + filename,
+            '总大小 ' + formatBytes(loaded) + ' · 耗时 ' + totalSec + 's · 零内存缓冲',
             100
           );
         } catch (err) {
+          if (writable) {
+            try { await writable.abort(); } catch {}
+          }
           if (err && err.name === 'AbortError') {
-            setStatus('error', '已取消下载。', '内存缓冲已清空', 0);
+            setStatus('error', '已取消流式写入。', '未完成的临时文件已清理', 0);
           } else {
             const msg = err instanceof Error ? err.message : '下载失败，请稍后重试。';
             setStatus('error', msg, '', 0);

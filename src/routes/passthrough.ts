@@ -83,5 +83,17 @@ export async function handlePassthroughRoute(params: {
     return result.response;
   }
 
-  return buildProxyResponse(result.response, { isPrivate: false });
+  let filename: string | undefined;
+  if (result.response.ok && !result.response.headers.get('Content-Disposition')) {
+    const lastSeg = targetUrl.pathname.split('/').filter(Boolean).pop();
+    if (lastSeg) {
+      try {
+        filename = decodeURIComponent(lastSeg);
+      } catch {
+        filename = lastSeg;
+      }
+    }
+  }
+
+  return buildProxyResponse(result.response, { filename, isPrivate: false });
 }
