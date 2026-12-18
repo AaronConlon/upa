@@ -4,7 +4,7 @@ import { handleGitHubApiRoute } from './routes/github-api.js';
 import { handlePassthroughRoute } from './routes/passthrough.js';
 import { handleReleaseRoute } from './routes/release.js';
 import { findForbiddenQueryParam, parseAuthorizationHeader } from './security.js';
-import { FAVICON_SVG, ROBOTS_TXT, SITEMAP_XML, renderHomeHtml } from './site.js';
+import { FAVICON_SVG, ROBOTS_TXT, SITEMAP_XML, renderDocsHtml, renderHomeHtml } from './site.js';
 
 export async function handleRequest(
   request: Request,
@@ -31,6 +31,17 @@ export async function handleRequest(
 
     if (url.pathname === '/') {
       return new Response(method === 'HEAD' ? null : renderHomeHtml(url.origin), {
+        status: 200,
+        headers: {
+          'Content-Type': 'text/html; charset=utf-8',
+          'Cache-Control': 'public, max-age=300',
+          'X-Content-Type-Options': 'nosniff',
+        },
+      });
+    }
+
+    if (url.pathname === '/docs' || url.pathname === '/docs/') {
+      return new Response(method === 'HEAD' ? null : renderDocsHtml(url.origin), {
         status: 200,
         headers: {
           'Content-Type': 'text/html; charset=utf-8',

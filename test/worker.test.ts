@@ -2,7 +2,7 @@ import { describe, expect, it, vi } from 'vitest';
 import { handleRequest } from '../src/index.js';
 
 describe('worker router & public passthrough', () => {
-  it('returns 200 on /healthz, /, /robots.txt, /sitemap.xml, and /favicon.svg', async () => {
+  it('returns 200 on /healthz, /, /docs, /robots.txt, /sitemap.xml, and /favicon.svg', async () => {
     const health = await handleRequest(new Request('https://upa.i5lin.top/healthz'));
     expect(health.status).toBe(200);
     expect(await health.json()).toEqual({ status: 'ok' });
@@ -13,7 +13,14 @@ describe('worker router & public passthrough', () => {
     const html = await root.text();
     expect(html).toContain('<link rel="canonical" href="https://upa.i5lin.top/">');
     expect(html).toContain('application/ld+json');
-    expect(html).toContain('200 * 1024 * 1024');
+    expect(html).toContain('showSaveFilePicker');
+
+    const docs = await handleRequest(new Request('https://upa.i5lin.top/docs'));
+    expect(docs.status).toBe(200);
+    expect(docs.headers.get('Content-Type')).toContain('text/html');
+    const docsHtml = await docs.text();
+    expect(docsHtml).toContain('<link rel="canonical" href="https://upa.i5lin.top/docs">');
+    expect(docsHtml).toContain('TechArticle');
 
     const robots = await handleRequest(new Request('https://upa.i5lin.top/robots.txt'));
     expect(robots.status).toBe(200);
@@ -22,7 +29,9 @@ describe('worker router & public passthrough', () => {
     const sitemap = await handleRequest(new Request('https://upa.i5lin.top/sitemap.xml'));
     expect(sitemap.status).toBe(200);
     expect(sitemap.headers.get('Content-Type')).toContain('application/xml');
-    expect(await sitemap.text()).toContain('<loc>https://upa.i5lin.top/</loc>');
+    const sitemapXml = await sitemap.text();
+    expect(sitemapXml).toContain('<loc>https://upa.i5lin.top/</loc>');
+    expect(sitemapXml).toContain('<loc>https://upa.i5lin.top/docs</loc>');
 
     const favicon = await handleRequest(new Request('https://upa.i5lin.top/favicon.svg'));
     expect(favicon.status).toBe(200);
