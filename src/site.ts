@@ -4,10 +4,14 @@ const UPY_REPO_URL = 'https://github.com/AaronConlon/upy';
 const DEPLOY_URL = `https://deploy.workers.cloudflare.com/?url=${REPO_URL}`;
 
 export const FAVICON_SVG = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" fill="none">
-  <rect width="64" height="64" rx="14" fill="#121215"/>
-  <rect x="2" y="2" width="60" height="60" rx="12" stroke="#F38020" stroke-opacity="0.35" stroke-width="2"/>
-  <path d="M18 39.5V21h7.5v17.5c0 3.7 2.3 5.9 6.5 5.9s6.5-2.2 6.5-5.9V21H46v18.5C46 47.4 40.4 52 32 52s-14-4.6-14-12.5Z" fill="#FBF9F6"/>
-  <circle cx="48" cy="16" r="5.5" fill="#F38020"/>
+  <defs>
+    <linearGradient id="fg" x1="0" y1="0" x2="64" y2="64" gradientUnits="userSpaceOnUse">
+      <stop offset="0%" stop-color="#FF9A3C"/>
+      <stop offset="100%" stop-color="#E56700"/>
+    </linearGradient>
+  </defs>
+  <rect width="64" height="64" rx="16" fill="url(#fg)"/>
+  <path d="M18 39.5V21h7.5v17.5c0 3.7 2.3 5.9 6.5 5.9s6.5-2.2 6.5-5.9V21H46v18.5C46 47.4 40.4 52 32 52s-14-4.6-14-12.5Z" fill="#FFFFFF"/>
 </svg>`;
 
 export const ROBOTS_TXT = `User-agent: *
@@ -36,11 +40,11 @@ export const SITEMAP_XML = `<?xml version="1.0" encoding="UTF-8"?>
 const HOME_STRUCTURED_DATA = JSON.stringify({
   '@context': 'https://schema.org',
   '@type': 'WebApplication',
-  name: 'upa — GitHub Release 在线加速下载工具',
+  name: 'upa — Cloudflare 边缘节点 GitHub Release 加速下载',
   alternateName: 'upa',
   url: `${SITE_ORIGIN}/`,
   description:
-    '粘贴 GitHub 公开 Release 链接即可经 Cloudflare 全球边缘节点高速下载，直接流式保存到本地电脑，免装软件、零存储、零记录。',
+    '基于 Cloudflare 全球 330+ 边缘节点构建的 GitHub Release 极速下载服务，支持零内存流式直存本地电脑，免装软件、零存储、零记录。',
   applicationCategory: 'UtilitiesApplication',
   operatingSystem: 'Any',
   offers: { '@type': 'Offer', price: '0', priceCurrency: 'USD' },
@@ -68,7 +72,7 @@ const DOCS_STRUCTURED_DATA = JSON.stringify({
           name: '网页端如何做到零内存占用、直接流式存入本地电脑？',
           acceptedAnswer: {
             '@type': 'Answer',
-            text: '桌面端 Chrome / Edge 优先使用 File System Access API 边读边写入硬盘；Safari / Firefox / 移动端自动降级为浏览器原生流式下载，均不占用网页内存且无 200 MB 上限。',
+            text: '桌面端 Chrome / Edge 优先使用 File System Access API 边读边写入硬盘；Safari / Firefox / 移动端自动降级为浏览器原生流式下载，均不占用网页内存。',
           },
         },
         {
@@ -88,29 +92,29 @@ const SHARED_CSS = `
   :root {
     --cf-orange: #F38020;
     --cf-orange-bright: #FF9436;
-    --cf-orange-deep: #B54400;
-    --cf-orange-soft: #FFF4EB;
-    --cf-orange-border: #FCD5B5;
+    --cf-orange-deep: #B84200;
+    --cf-orange-btn: #D95300;
+    --cf-orange-btn-hover: #B84200;
+    --cf-orange-soft: #FFF3E6;
+    --cf-orange-border: #FBD0A8;
 
-    --canvas: #FBF9F6;
-    --surface: #FFFFFF;
-    --surface-warm: #F5F1EB;
-    --ink: #121215;
-    --ink-secondary: #4A4A55;
-    --ink-muted: #5E5E6A;
-    --border: #E6E0D8;
-    --border-strong: #D3CBC0;
+    --surface: rgba(255, 255, 255, 0.88);
+    --surface-solid: #FFFFFF;
+    --surface-warm: #FFF7EF;
+    --ink: #1C1917;
+    --ink-secondary: #57534E;
+    --ink-muted: #68625C;
+    --border: #EDE4DA;
+    --border-strong: #DECFC0;
 
-    --dark: #121215;
-    --dark-elevated: #1A1A1F;
-    --dark-border: #2B2B33;
-    --dark-ink: #F4F4F6;
-    --dark-muted: #A1A1AA;
-    --dark-orange: #FF9A44;
-    --dark-green: #34D399;
-    --dark-danger: #FCA5A5;
+    --emerald: #047857;
+    --emerald-bg: #ECFDF5;
+    --emerald-border: #A7F3D0;
+    --danger: #B91C1C;
+    --danger-bg: #FEF2F2;
+    --danger-border: #FECACA;
 
-    --radius: 16px;
+    --radius: 18px;
     --radius-sm: 10px;
     --mono: ui-monospace, SFMono-Regular, "SF Mono", Menlo, Monaco, Consolas, monospace;
     --sans: system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "PingFang SC", "Hiragino Sans GB", "Microsoft YaHei", sans-serif;
@@ -125,20 +129,20 @@ const SHARED_CSS = `
     font-size: 16px;
     line-height: 1.65;
     color: var(--ink);
-    background-color: var(--canvas);
+    background-color: #FFFBF7;
     background-image:
-      radial-gradient(ellipse 80% 420px at 50% -90px, rgba(243, 128, 32, 0.15), transparent 72%),
-      linear-gradient(to right, rgba(18, 18, 21, 0.03) 1px, transparent 1px),
-      linear-gradient(to bottom, rgba(18, 18, 21, 0.03) 1px, transparent 1px);
-    background-size: 100% 100%, 40px 40px, 40px 40px;
-    background-repeat: no-repeat, repeat, repeat;
+      radial-gradient(ellipse 85% 520px at 50% -120px, rgba(243, 128, 32, 0.22), transparent 70%),
+      radial-gradient(ellipse 55% 420px at 88% 18%, rgba(255, 176, 103, 0.2), transparent 68%),
+      radial-gradient(ellipse 50% 420px at 12% 35%, rgba(254, 215, 170, 0.22), transparent 70%),
+      linear-gradient(180deg, #FFF5EA 0%, #FFFBF7 38%, #FFFFFF 100%);
+    background-attachment: fixed;
   }
 
   .skip-link {
     position: absolute;
     left: -9999px;
     top: 0;
-    background: var(--dark);
+    background: var(--cf-orange-btn);
     color: #fff;
     padding: 10px 16px;
     z-index: 100;
@@ -149,7 +153,7 @@ const SHARED_CSS = `
 
   .container {
     width: 100%;
-    max-width: 1060px;
+    max-width: 1080px;
     margin: 0 auto;
     padding: 0 22px;
   }
@@ -159,16 +163,16 @@ const SHARED_CSS = `
     position: sticky;
     top: 0;
     z-index: 30;
-    background: rgba(251, 249, 246, 0.88);
-    backdrop-filter: blur(12px);
-    border-bottom: 1px solid var(--border);
+    background: rgba(255, 250, 244, 0.82);
+    backdrop-filter: blur(14px);
+    border-bottom: 1px solid rgba(237, 228, 218, 0.85);
   }
 
   .nav-bar {
     display: flex;
     align-items: center;
     justify-content: space-between;
-    min-height: 64px;
+    min-height: 66px;
     gap: 12px;
   }
 
@@ -179,7 +183,7 @@ const SHARED_CSS = `
     text-decoration: none;
     color: var(--ink);
     font-weight: 800;
-    font-size: 19px;
+    font-size: 20px;
     letter-spacing: -0.03em;
   }
 
@@ -187,11 +191,11 @@ const SHARED_CSS = `
     font-family: var(--mono);
     font-size: 11px;
     font-weight: 700;
-    letter-spacing: 0.04em;
+    letter-spacing: 0.03em;
     color: var(--cf-orange-deep);
     background: var(--cf-orange-soft);
     border: 1px solid var(--cf-orange-border);
-    padding: 2px 8px;
+    padding: 2px 9px;
     border-radius: 999px;
   }
 
@@ -208,38 +212,40 @@ const SHARED_CSS = `
     font-size: 14px;
     font-weight: 500;
     padding: 8px 12px;
-    border-radius: 8px;
+    border-radius: 9px;
     transition: background 0.15s ease, color 0.15s ease;
   }
 
   nav a:hover, nav a:focus-visible, nav a[aria-current="page"] {
     color: var(--ink);
-    background: var(--surface-warm);
+    background: rgba(243, 128, 32, 0.1);
     outline: none;
   }
 
   nav a.nav-cta {
-    margin-left: 4px;
-    background: var(--dark);
+    margin-left: 6px;
+    background: var(--cf-orange-btn);
     color: #FFFFFF;
-    font-weight: 600;
-    padding: 8px 14px;
+    font-weight: 700;
+    padding: 8px 15px;
+    box-shadow: 0 4px 12px -4px rgba(217, 83, 0, 0.45);
   }
-  nav a.nav-cta:hover { background: #27272E; color: #FFFFFF; }
+  nav a.nav-cta:hover { background: var(--cf-orange-btn-hover); color: #FFFFFF; }
 
   code {
     font-family: var(--mono);
     font-size: 0.88em;
     background: var(--surface-warm);
-    color: var(--ink);
+    color: var(--cf-orange-deep);
     padding: 2px 6px;
     border-radius: 5px;
+    border: 1px solid rgba(251, 208, 168, 0.55);
   }
 
   footer {
-    margin-top: 32px;
+    margin-top: 36px;
     border-top: 1px solid var(--border);
-    background: var(--surface);
+    background: rgba(255, 255, 255, 0.82);
     padding: 28px 0;
     font-size: 14px;
     color: var(--ink-secondary);
@@ -253,17 +259,8 @@ const SHARED_CSS = `
     gap: 16px;
   }
 
-  .footer-links {
-    display: flex;
-    gap: 18px;
-    flex-wrap: wrap;
-  }
-
-  .footer-links a {
-    color: var(--ink-secondary);
-    text-decoration: none;
-    padding: 4px 0;
-  }
+  .footer-links { display: flex; gap: 18px; flex-wrap: wrap; }
+  .footer-links a { color: var(--ink-secondary); text-decoration: none; padding: 4px 0; }
   .footer-links a:hover { color: var(--cf-orange-deep); text-decoration: underline; }
 `;
 
@@ -271,7 +268,7 @@ function renderHeader(active: 'home' | 'docs'): string {
   return `<header>
     <div class="container nav-bar">
       <a class="brand" href="/">
-        <img src="/favicon.svg" alt="upa 图标" width="28" height="28">
+        <img src="/favicon.svg" alt="upa 图标" width="30" height="30">
         <span>upa</span>
         <span class="brand-tag">Cloudflare Edge</span>
       </a>
@@ -288,7 +285,7 @@ function renderHeader(active: 'home' | 'docs'): string {
 function renderFooter(): string {
   return `<footer>
     <div class="container footer-inner">
-      <div><strong>upa</strong> · GitHub Release 加速下载 · MIT License</div>
+      <div><strong>upa</strong> · 基于 Cloudflare 全球边缘网络 · MIT License</div>
       <div class="footer-links">
         <a href="/docs">技术原理与文档</a>
         <a href="${REPO_URL}" target="_blank" rel="noopener noreferrer">GitHub 源码</a>
@@ -309,29 +306,29 @@ export function renderHomeHtml(origin: string = SITE_ORIGIN): string {
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>upa — GitHub Release 极速下载，像直连一样快</title>
-  <meta name="description" content="粘贴 GitHub 公开 Release 链接即可通过 Cloudflare 全球边缘网络高速下载，直接流式保存到本地电脑，免装软件、零存储、零记录。">
-  <meta name="keywords" content="GitHub Release 下载加速, GitHub 下载代理, Cloudflare Workers, upa, upy">
+  <title>upa — Cloudflare 边缘节点 GitHub Release 极速下载</title>
+  <meta name="description" content="依托 Cloudflare 全球 330+ 边缘节点，粘贴 GitHub 公开 Release 链接即可就近接入高速下载，直接流式保存到本地电脑，免装软件、零存储、零记录。">
+  <meta name="keywords" content="Cloudflare 边缘节点, GitHub Release 加速下载, GitHub 代理, upa, upy">
   <meta name="robots" content="index, follow, max-snippet:-1, max-image-preview:large">
-  <meta name="theme-color" content="#121215">
+  <meta name="theme-color" content="#F38020">
   <link rel="canonical" href="${canonicalUrl}">
   <link rel="icon" type="image/svg+xml" href="/favicon.svg">
   <meta property="og:type" content="website">
   <meta property="og:site_name" content="upa">
   <meta property="og:locale" content="zh_CN">
   <meta property="og:url" content="${canonicalUrl}">
-  <meta property="og:title" content="upa — GitHub Release 极速下载，像直连一样快">
-  <meta property="og:description" content="粘贴链接即下，Cloudflare 全球边缘接力加速，零内存流式直存本地电脑。">
+  <meta property="og:title" content="upa — Cloudflare 边缘节点 GitHub Release 极速下载">
+  <meta property="og:description" content="依托 Cloudflare 全球 330+ 边缘节点就近接力，粘贴链接即刻流式保存到本地电脑。">
   <meta name="twitter:card" content="summary">
-  <meta name="twitter:title" content="upa — GitHub Release 极速下载，像直连一样快">
-  <meta name="twitter:description" content="粘贴链接即下，Cloudflare 全球边缘接力加速，零内存流式直存本地电脑。">
+  <meta name="twitter:title" content="upa — Cloudflare 边缘节点 GitHub Release 极速下载">
+  <meta name="twitter:description" content="依托 Cloudflare 全球 330+ 边缘节点就近接力，粘贴链接即刻流式保存到本地电脑。">
   <script type="application/ld+json">${HOME_STRUCTURED_DATA}</script>
   <style>
     ${SHARED_CSS}
 
     /* Hero */
     .hero {
-      padding: 54px 0 34px;
+      padding: 52px 0 28px;
       text-align: center;
     }
 
@@ -340,13 +337,14 @@ export function renderHomeHtml(origin: string = SITE_ORIGIN): string {
       align-items: center;
       gap: 8px;
       font-size: 13px;
-      font-weight: 600;
+      font-weight: 700;
       color: var(--cf-orange-deep);
-      background: var(--cf-orange-soft);
+      background: rgba(255, 255, 255, 0.85);
       border: 1px solid var(--cf-orange-border);
-      padding: 5px 14px;
+      padding: 6px 14px;
       border-radius: 999px;
       margin-bottom: 18px;
+      box-shadow: 0 4px 16px -6px rgba(243, 128, 32, 0.25);
     }
 
     .pulse-dot {
@@ -354,12 +352,12 @@ export function renderHomeHtml(origin: string = SITE_ORIGIN): string {
       height: 8px;
       border-radius: 50%;
       background: var(--cf-orange);
-      box-shadow: 0 0 0 3px rgba(243, 128, 32, 0.25);
+      box-shadow: 0 0 0 4px rgba(243, 128, 32, 0.22);
     }
 
     h1 {
       margin: 0 auto 14px;
-      max-width: 780px;
+      max-width: 820px;
       font-size: clamp(32px, 5.2vw, 54px);
       line-height: 1.12;
       letter-spacing: -0.035em;
@@ -367,75 +365,56 @@ export function renderHomeHtml(origin: string = SITE_ORIGIN): string {
     }
 
     .hl {
-      color: var(--cf-orange-deep);
-      text-decoration: underline;
-      text-decoration-color: rgba(243, 128, 32, 0.45);
-      text-decoration-thickness: 4px;
-      text-underline-offset: 6px;
+      background: linear-gradient(135deg, #D95300 0%, #F38020 55%, #FF8A2B 100%);
+      -webkit-background-clip: text;
+      background-clip: text;
+      color: transparent;
     }
 
     .lead {
-      margin: 0 auto 30px;
-      max-width: 600px;
+      margin: 0 auto 28px;
+      max-width: 620px;
       font-size: 17px;
       color: var(--ink-secondary);
     }
 
-    /* Flagship Workbench */
-    .workbench {
+    /* Light Frosted Download Card (NO dark/black block) */
+    .download-card {
       text-align: left;
-      background: var(--dark);
-      color: var(--dark-ink);
-      border: 1px solid var(--dark-border);
-      border-radius: 18px;
-      overflow: hidden;
+      background: rgba(255, 255, 255, 0.92);
+      backdrop-filter: blur(16px);
+      border: 1.5px solid var(--cf-orange-border);
+      border-radius: 20px;
+      padding: 24px 26px;
       box-shadow:
-        0 24px 60px -24px rgba(18, 18, 21, 0.4),
-        0 0 0 1px rgba(243, 128, 32, 0.16);
+        0 20px 50px -24px rgba(243, 128, 32, 0.26),
+        0 4px 14px -4px rgba(28, 25, 23, 0.05);
     }
 
-    .workbench-bar {
+    .card-top {
       display: flex;
       align-items: center;
       justify-content: space-between;
-      gap: 12px;
       flex-wrap: wrap;
-      padding: 12px 20px;
-      background: var(--dark-elevated);
-      border-bottom: 1px solid var(--dark-border);
-    }
-
-    .wb-title {
-      display: inline-flex;
-      align-items: center;
       gap: 10px;
-      font-size: 13px;
-      font-weight: 600;
-      color: var(--dark-ink);
+      margin-bottom: 12px;
     }
 
-    .wb-lights { display: inline-flex; gap: 6px; }
-    .wb-lights span { width: 10px; height: 10px; border-radius: 50%; background: #33333D; }
-    .wb-lights span:first-child { background: var(--cf-orange); }
+    .field-label {
+      font-size: 14px;
+      font-weight: 700;
+      color: var(--ink);
+    }
 
-    .wb-badge {
+    .mode-pill {
       font-family: var(--mono);
       font-size: 12px;
-      color: var(--dark-orange);
-      background: rgba(243, 128, 32, 0.12);
-      border: 1px solid rgba(243, 128, 32, 0.34);
-      padding: 3px 10px;
-      border-radius: 999px;
-    }
-
-    .workbench-body { padding: 24px; }
-
-    .wb-label {
-      display: block;
-      font-size: 14px;
       font-weight: 600;
-      color: var(--dark-ink);
-      margin-bottom: 10px;
+      color: var(--cf-orange-deep);
+      background: var(--cf-orange-soft);
+      border: 1px solid var(--cf-orange-border);
+      padding: 4px 10px;
+      border-radius: 999px;
     }
 
     .input-row {
@@ -446,21 +425,22 @@ export function renderHomeHtml(origin: string = SITE_ORIGIN): string {
 
     .url-input {
       flex: 1 1 360px;
-      min-height: 52px;
+      min-height: 54px;
       padding: 12px 16px;
       font-family: var(--mono);
       font-size: 14px;
-      color: #FFFFFF;
-      background: #0B0B0E;
-      border: 1px solid #32323D;
-      border-radius: 10px;
-      transition: border-color 0.15s ease, box-shadow 0.15s ease;
+      color: var(--ink);
+      background: #FFFBF7;
+      border: 1.5px solid var(--border-strong);
+      border-radius: 12px;
+      transition: border-color 0.15s ease, box-shadow 0.15s ease, background 0.15s ease;
     }
-    .url-input::placeholder { color: #71717A; }
+    .url-input::placeholder { color: #9A928A; }
     .url-input:focus {
       outline: none;
+      background: #FFFFFF;
       border-color: var(--cf-orange);
-      box-shadow: 0 0 0 3px rgba(243, 128, 32, 0.24);
+      box-shadow: 0 0 0 4px rgba(243, 128, 32, 0.18);
     }
 
     .btn {
@@ -468,50 +448,58 @@ export function renderHomeHtml(origin: string = SITE_ORIGIN): string {
       align-items: center;
       justify-content: center;
       gap: 8px;
-      min-height: 52px;
-      padding: 0 24px;
+      min-height: 54px;
+      padding: 0 26px;
       font-family: var(--sans);
       font-size: 15px;
       font-weight: 700;
-      border-radius: 10px;
+      border-radius: 12px;
       border: 1px solid transparent;
       cursor: pointer;
-      transition: background 0.15s ease, border-color 0.15s ease, transform 0.08s ease;
+      transition: all 0.15s ease;
       white-space: nowrap;
     }
     .btn:active { transform: translateY(1px); }
     .btn:disabled { opacity: 0.55; cursor: not-allowed; }
 
-    .btn-cf { background: var(--cf-orange); color: #121215; }
-    .btn-cf:hover:not(:disabled) { background: var(--cf-orange-bright); }
+    /* WCAG AA+: #FFFFFF on #D95300 = 4.65:1+ */
+    .btn-cf {
+      background: linear-gradient(135deg, #E55E00 0%, #D95300 100%);
+      color: #FFFFFF;
+      box-shadow: 0 8px 20px -8px rgba(217, 83, 0, 0.55);
+    }
+    .btn-cf:hover:not(:disabled) {
+      background: linear-gradient(135deg, #D95300 0%, #B84200 100%);
+    }
 
-    .btn-ghost-dark {
+    .btn-soft {
       min-height: 38px;
-      padding: 0 12px;
+      padding: 0 13px;
       font-size: 13px;
-      font-weight: 500;
-      color: var(--dark-ink);
-      background: var(--dark-elevated);
-      border-color: var(--dark-border);
-      border-radius: 8px;
+      font-weight: 600;
+      color: var(--ink-secondary);
+      background: #FFF8F1;
+      border-color: var(--border);
+      border-radius: 9px;
     }
-    .btn-ghost-dark:hover:not(:disabled) {
-      border-color: rgba(243, 128, 32, 0.55);
-      background: #23232B;
+    .btn-soft:hover:not(:disabled) {
+      color: var(--cf-orange-deep);
+      border-color: var(--cf-orange-border);
+      background: var(--cf-orange-soft);
     }
 
-    .btn-cancel-dark {
+    .btn-cancel {
       min-height: 36px;
       padding: 0 12px;
       font-size: 13px;
       font-weight: 600;
-      color: var(--dark-danger);
-      background: rgba(239, 68, 68, 0.12);
-      border-color: rgba(239, 68, 68, 0.35);
+      color: var(--danger);
+      background: var(--danger-bg);
+      border-color: var(--danger-border);
       border-radius: 8px;
     }
 
-    .wb-actions {
+    .card-actions {
       display: flex;
       align-items: center;
       justify-content: space-between;
@@ -521,20 +509,20 @@ export function renderHomeHtml(origin: string = SITE_ORIGIN): string {
     }
 
     .chip-group { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
-    .chip-label { font-size: 12px; color: var(--dark-muted); }
+    .chip-label { font-size: 13px; color: var(--ink-muted); }
 
     /* Status Panel */
     .status-panel {
       margin-top: 16px;
       padding: 16px;
-      border-radius: 10px;
-      background: #0C0C0F;
-      border: 1px solid var(--dark-border);
+      border-radius: 12px;
+      background: #FFF9F3;
+      border: 1px solid var(--cf-orange-border);
       display: none;
     }
     .status-panel.is-visible { display: block; }
-    .status-panel.is-error { border-color: rgba(239, 68, 68, 0.55); }
-    .status-panel.is-success { border-color: rgba(52, 211, 153, 0.5); }
+    .status-panel.is-error { background: var(--danger-bg); border-color: var(--danger-border); }
+    .status-panel.is-success { background: var(--emerald-bg); border-color: var(--emerald-border); }
 
     .status-top {
       display: flex;
@@ -544,20 +532,18 @@ export function renderHomeHtml(origin: string = SITE_ORIGIN): string {
       flex-wrap: wrap;
       margin-bottom: 10px;
     }
-
-    .status-title { font-size: 14px; font-weight: 600; color: #FFFFFF; word-break: break-all; }
-    .status-panel.is-error .status-title { color: var(--dark-danger); }
-    .status-panel.is-success .status-title { color: var(--dark-green); }
+    .status-title { font-size: 14px; font-weight: 700; color: var(--ink); word-break: break-all; }
+    .status-panel.is-error .status-title { color: var(--danger); }
+    .status-panel.is-success .status-title { color: var(--emerald); }
 
     .progress-track {
       width: 100%;
       height: 8px;
       border-radius: 999px;
-      background: #23232C;
+      background: rgba(243, 128, 32, 0.16);
       overflow: hidden;
       margin-bottom: 10px;
     }
-
     .progress-fill {
       height: 100%;
       width: 0%;
@@ -565,9 +551,77 @@ export function renderHomeHtml(origin: string = SITE_ORIGIN): string {
       border-radius: 999px;
       transition: width 0.12s linear;
     }
-    .status-panel.is-success .progress-fill { background: var(--dark-green); }
+    .status-panel.is-success .progress-fill { background: var(--emerald); }
+    .telemetry { font-family: var(--mono); font-size: 12px; color: var(--ink-secondary); }
 
-    .telemetry { font-family: var(--mono); font-size: 12px; color: var(--dark-muted); }
+    /* Big Panoramic Cloudflare Edge Network Graphic */
+    .edge-hero-visual {
+      margin-top: 26px;
+      background: linear-gradient(135deg, rgba(255, 255, 255, 0.94) 0%, rgba(255, 245, 234, 0.92) 55%, rgba(255, 237, 217, 0.88) 100%);
+      border: 1px solid var(--cf-orange-border);
+      border-radius: 22px;
+      padding: 26px 26px 22px;
+      box-shadow: 0 24px 56px -28px rgba(243, 128, 32, 0.24);
+      text-align: left;
+    }
+
+    .edge-visual-top {
+      display: flex;
+      align-items: flex-end;
+      justify-content: space-between;
+      flex-wrap: wrap;
+      gap: 14px;
+      margin-bottom: 16px;
+    }
+
+    .edge-visual-title {
+      margin: 0 0 4px;
+      font-size: 20px;
+      font-weight: 800;
+      letter-spacing: -0.02em;
+    }
+
+    .edge-visual-sub {
+      margin: 0;
+      font-size: 14px;
+      color: var(--ink-secondary);
+    }
+
+    .edge-stats {
+      display: flex;
+      gap: 10px;
+      flex-wrap: wrap;
+    }
+
+    .stat-chip {
+      background: #FFFFFF;
+      border: 1px solid var(--cf-orange-border);
+      border-radius: 12px;
+      padding: 8px 14px;
+      text-align: left;
+    }
+
+    .stat-num {
+      display: block;
+      font-family: var(--mono);
+      font-size: 16px;
+      font-weight: 800;
+      color: var(--cf-orange-deep);
+      line-height: 1.2;
+    }
+
+    .stat-lbl {
+      font-size: 12px;
+      color: var(--ink-muted);
+    }
+
+    .edge-map-frame {
+      background: linear-gradient(180deg, #FFFFFF 0%, #FFF9F2 100%);
+      border: 1px solid var(--border);
+      border-radius: 16px;
+      padding: 10px;
+      overflow: hidden;
+    }
 
     /* Sections */
     section { padding: 40px 0; }
@@ -598,7 +652,7 @@ export function renderHomeHtml(origin: string = SITE_ORIGIN): string {
 
     .section-desc { margin: 0; color: var(--ink-secondary); font-size: 15px; }
 
-    /* Visual Before / After Comparison */
+    /* Before / After Comparison (Light & Luminous) */
     .compare-grid {
       display: grid;
       grid-template-columns: repeat(2, minmax(0, 1fr));
@@ -617,8 +671,8 @@ export function renderHomeHtml(origin: string = SITE_ORIGIN): string {
 
     .compare-card.is-upa {
       border: 2px solid var(--cf-orange);
-      background: linear-gradient(180deg, #FFFBF7 0%, #FFFFFF 48%);
-      box-shadow: 0 16px 40px -24px rgba(243, 128, 32, 0.35);
+      background: linear-gradient(180deg, #FFF9F2 0%, #FFFFFF 55%);
+      box-shadow: 0 18px 42px -24px rgba(243, 128, 32, 0.32);
     }
 
     .compare-top {
@@ -628,18 +682,14 @@ export function renderHomeHtml(origin: string = SITE_ORIGIN): string {
       gap: 10px;
     }
 
-    .compare-title {
-      margin: 0;
-      font-size: 18px;
-      font-weight: 800;
-    }
+    .compare-title { margin: 0; font-size: 18px; font-weight: 800; }
 
     .pill-muted {
       font-family: var(--mono);
       font-size: 12px;
       font-weight: 600;
       color: var(--ink-muted);
-      background: var(--surface-warm);
+      background: #F4EFEA;
       padding: 3px 10px;
       border-radius: 999px;
     }
@@ -648,77 +698,44 @@ export function renderHomeHtml(origin: string = SITE_ORIGIN): string {
       font-family: var(--mono);
       font-size: 12px;
       font-weight: 700;
-      color: #121215;
-      background: var(--cf-orange);
+      color: #FFFFFF;
+      background: var(--cf-orange-btn);
       padding: 3px 10px;
       border-radius: 999px;
     }
 
     .diagram-box {
-      background: var(--canvas);
+      background: #FAF6F2;
       border: 1px solid var(--border);
       border-radius: 12px;
-      padding: 16px 14px;
+      padding: 14px 12px;
     }
 
     .compare-card.is-upa .diagram-box {
-      background: #121215;
-      border-color: #2B2B33;
+      background: linear-gradient(135deg, #FFF3E5 0%, #FFE4C7 100%);
+      border-color: var(--cf-orange-border);
     }
 
-    .speed-row {
-      display: grid;
-      gap: 8px;
-    }
-
-    .speed-meta {
-      display: flex;
-      justify-content: space-between;
-      font-size: 13px;
-      font-weight: 600;
-    }
-
-    .speed-bar {
-      height: 10px;
-      border-radius: 999px;
-      background: var(--surface-warm);
-      overflow: hidden;
-    }
-
-    .speed-fill-slow {
-      width: 14%;
-      height: 100%;
-      background: #DC2626;
-      border-radius: 999px;
-    }
-
-    .speed-fill-fast {
-      width: 94%;
-      height: 100%;
-      background: linear-gradient(90deg, #F38020 0%, #FFB067 100%);
-      border-radius: 999px;
-    }
+    .speed-row { display: grid; gap: 8px; }
+    .speed-meta { display: flex; justify-content: space-between; font-size: 13px; font-weight: 600; }
+    .speed-bar { height: 10px; border-radius: 999px; background: #F1E9E0; overflow: hidden; }
+    .speed-fill-slow { width: 14%; height: 100%; background: #DC2626; border-radius: 999px; }
+    .speed-fill-fast { width: 95%; height: 100%; background: linear-gradient(90deg, #D95300 0%, #F38020 55%, #FFAA5B 100%); border-radius: 999px; }
 
     .compare-points {
       margin: 0;
       padding: 0;
       list-style: none;
       display: grid;
-      gap: 8px;
+      gap: 9px;
       font-size: 14px;
       color: var(--ink-secondary);
     }
-
-    .compare-points li {
-      display: flex;
-      align-items: center;
-      gap: 8px;
-    }
-
+    .compare-points li { display: flex; align-items: center; gap: 8px; }
     .icon-bad { color: #B91C1C; font-weight: 800; }
     .icon-good { color: var(--cf-orange-deep); font-weight: 800; }
 
-    /* 3 Visual Product Cards */
+    /* 3 Product Cards */
     .feature-grid {
       display: grid;
       grid-template-columns: repeat(3, minmax(0, 1fr));
@@ -730,13 +747,14 @@ export function renderHomeHtml(origin: string = SITE_ORIGIN): string {
       border: 1px solid var(--border);
       border-radius: var(--radius);
       padding: 24px;
+      box-shadow: 0 8px 24px -18px rgba(28, 25, 23, 0.14);
     }
 
     .feature-icon {
-      width: 44px;
-      height: 44px;
-      border-radius: 12px;
-      background: var(--cf-orange-soft);
+      width: 46px;
+      height: 46px;
+      border-radius: 13px;
+      background: linear-gradient(135deg, #FFF2E4 0%, #FFE1C2 100%);
       border: 1px solid var(--cf-orange-border);
       display: inline-flex;
       align-items: center;
@@ -744,65 +762,53 @@ export function renderHomeHtml(origin: string = SITE_ORIGIN): string {
       margin-bottom: 14px;
     }
 
-    .feature-card h3 {
-      margin: 0 0 8px;
-      font-size: 17px;
-      font-weight: 700;
-    }
+    .feature-card h3 { margin: 0 0 8px; font-size: 17px; font-weight: 700; }
+    .feature-card p { margin: 0; font-size: 14px; color: var(--ink-secondary); }
 
-    .feature-card p {
-      margin: 0;
-      font-size: 14px;
-      color: var(--ink-secondary);
-    }
-
-    /* CLI & Docs Banner */
+    /* Light Gradient Docs Banner (NO dark/black block) */
     .docs-banner {
-      background: var(--dark);
-      color: var(--dark-ink);
-      border-radius: 18px;
-      padding: 28px;
+      background: linear-gradient(135deg, #FFF4E8 0%, #FFE8CE 55%, #FFF9F2 100%);
+      border: 1.5px solid var(--cf-orange-border);
+      border-radius: 22px;
+      padding: 30px;
       display: grid;
       grid-template-columns: 1.1fr 1fr;
       gap: 24px;
       align-items: center;
-      border: 1px solid var(--dark-border);
+      box-shadow: 0 18px 40px -26px rgba(243, 128, 32, 0.3);
     }
 
     .docs-banner h2 {
-      color: #FFFFFF;
+      color: var(--ink);
       font-size: 24px;
       margin: 0 0 10px;
     }
 
     .docs-banner p {
       margin: 0 0 18px;
-      color: var(--dark-muted);
+      color: var(--ink-secondary);
       font-size: 15px;
     }
 
-    .banner-actions {
-      display: flex;
-      gap: 10px;
-      flex-wrap: wrap;
-    }
+    .banner-actions { display: flex; gap: 10px; flex-wrap: wrap; }
 
     .btn-link-cf {
       display: inline-flex;
       align-items: center;
       justify-content: center;
       min-height: 44px;
-      padding: 0 18px;
+      padding: 0 20px;
       border-radius: 10px;
       font-size: 14px;
       font-weight: 700;
       text-decoration: none;
-      background: var(--cf-orange);
-      color: #121215;
+      background: var(--cf-orange-btn);
+      color: #FFFFFF;
+      box-shadow: 0 6px 16px -6px rgba(217, 83, 0, 0.5);
     }
-    .btn-link-cf:hover { background: var(--cf-orange-bright); }
+    .btn-link-cf:hover { background: var(--cf-orange-btn-hover); }
 
-    .btn-link-dark {
+    .btn-link-light {
       display: inline-flex;
       align-items: center;
       justify-content: center;
@@ -812,35 +818,35 @@ export function renderHomeHtml(origin: string = SITE_ORIGIN): string {
       font-size: 14px;
       font-weight: 600;
       text-decoration: none;
-      background: var(--dark-elevated);
-      color: #FFFFFF;
-      border: 1px solid var(--dark-border);
+      background: #FFFFFF;
+      color: var(--ink);
+      border: 1px solid var(--cf-orange-border);
     }
-    .btn-link-dark:hover { border-color: rgba(243, 128, 32, 0.55); }
+    .btn-link-light:hover { background: #FFFBF7; }
 
-    .mini-term {
+    .mini-code {
       margin: 0;
       padding: 18px;
-      border-radius: 12px;
-      background: #0B0B0E;
-      border: 1px solid #26262E;
+      border-radius: 14px;
+      background: rgba(255, 255, 255, 0.92);
+      border: 1px solid var(--cf-orange-border);
       font-family: var(--mono);
       font-size: 13px;
       line-height: 1.65;
-      color: #E4E4E7;
+      color: var(--ink);
       overflow-x: auto;
     }
-    .tok-c { color: #8B8B99; }
-    .tok-k { color: #FF9A44; }
-    .tok-s { color: #34D399; }
+    .tok-c { color: #78716C; }
+    .tok-k { color: #B84200; font-weight: 700; }
+    .tok-s { color: #047857; }
 
     @media (max-width: 860px) {
       .compare-grid, .feature-grid, .docs-banner { grid-template-columns: 1fr; }
     }
 
     @media (max-width: 600px) {
-      .hero { padding: 36px 0 24px; text-align: left; }
-      .workbench-body { padding: 18px 16px; }
+      .hero { padding: 34px 0 22px; text-align: left; }
+      .download-card, .edge-hero-visual, .docs-banner { padding: 18px; }
       .btn-cf { width: 100%; }
       .section-head { text-align: left; }
     }
@@ -853,65 +859,198 @@ export function renderHomeHtml(origin: string = SITE_ORIGIN): string {
   <main id="main-content">
     <section class="hero" id="downloader">
       <div class="container">
-        <div class="eyebrow"><span class="pulse-dot" aria-hidden="true"></span>免费开源 · 全球边缘网络加速 · 零记录</div>
-        <h1>下载 GitHub Release，<span class="hl">快如直连</span></h1>
+        <div class="eyebrow"><span class="pulse-dot" aria-hidden="true"></span>Cloudflare 330+ 全球边缘节点就近加速 · 零存储零记录</div>
+        <h1>借力 Cloudflare 边缘网络，<span class="hl">极速下载</span> GitHub Release</h1>
         <p class="lead">
-          粘贴任意公开 Release 链接，经由 Cloudflare 全球节点接力加速，直接流式保存到你的电脑，告别龟速与断流。
+          粘贴任意公开 Release 链接，请求自动路由至离你最近的 Cloudflare 边缘节点接力传输，直接流式写入本地硬盘，告别龟速与断流。
         </p>
 
-        <div class="workbench">
-          <div class="workbench-bar">
-            <div class="wb-title">
-              <span class="wb-lights" aria-hidden="true"><span></span><span></span><span></span></span>
-              <span>在线加速下载器</span>
+        <div class="download-card">
+          <form id="download-form" novalidate>
+            <div class="card-top">
+              <label class="field-label" for="release-url">粘贴 GitHub 公开 Release 下载地址</label>
+              <span class="mode-pill" id="stream-mode-badge">流式直写硬盘 · 零内存占用</span>
             </div>
-            <span class="wb-badge" id="stream-mode-badge">零内存流式直存本地</span>
-          </div>
 
-          <div class="workbench-body">
-            <form id="download-form" novalidate>
-              <label class="wb-label" for="release-url">粘贴 GitHub 公开 Release 下载地址</label>
-              <div class="input-row">
-                <input
-                  id="release-url"
-                  name="releaseUrl"
-                  class="url-input"
-                  type="url"
-                  inputmode="url"
-                  autocomplete="off"
-                  spellcheck="false"
-                  placeholder="https://github.com/owner/repo/releases/download/v1.0.0/app.tar.gz"
-                  required
-                >
-                <button id="download-btn" class="btn btn-cf" type="submit">立即加速下载</button>
-              </div>
-
-              <div class="wb-actions">
-                <div class="chip-group">
-                  <span class="chip-label">体验示例：</span>
-                  <button class="btn btn-ghost-dark" type="button" data-preset="https://github.com/AaronConlon/upy/releases/latest/download/SHA256SUMS">upy 校验文件</button>
-                  <button class="btn btn-ghost-dark" type="button" data-preset="AaronConlon/upy/latest/SHA256SUMS">简写格式</button>
-                </div>
-                <div class="chip-group">
-                  <button id="native-dl-btn" class="btn btn-ghost-dark" type="button">浏览器直下</button>
-                  <button id="copy-proxy-btn" class="btn btn-ghost-dark" type="button">复制加速链接</button>
-                  <button id="copy-curl-btn" class="btn btn-ghost-dark" type="button">复制终端命令</button>
-                </div>
-              </div>
-            </form>
-
-            <div id="status-panel" class="status-panel" role="status" aria-live="polite">
-              <div class="status-top">
-                <span id="status-title" class="status-title">准备就绪</span>
-                <button id="cancel-btn" class="btn btn-cancel-dark" type="button" hidden>取消</button>
-              </div>
-              <div class="progress-track" aria-hidden="true">
-                <div id="progress-fill" class="progress-fill"></div>
-              </div>
-              <div id="telemetry" class="telemetry"></div>
+            <div class="input-row">
+              <input
+                id="release-url"
+                name="releaseUrl"
+                class="url-input"
+                type="url"
+                inputmode="url"
+                autocomplete="off"
+                spellcheck="false"
+                placeholder="https://github.com/owner/repo/releases/download/v1.0.0/app.tar.gz"
+                required
+              >
+              <button id="download-btn" class="btn btn-cf" type="submit">边缘加速下载</button>
             </div>
+
+            <div class="card-actions">
+              <div class="chip-group">
+                <span class="chip-label">快捷体验：</span>
+                <button class="btn btn-soft" type="button" data-preset="https://github.com/AaronConlon/upy/releases/latest/download/SHA256SUMS">upy 校验文件</button>
+                <button class="btn btn-soft" type="button" data-preset="AaronConlon/upy/latest/SHA256SUMS">简写格式</button>
+              </div>
+              <div class="chip-group">
+                <button id="native-dl-btn" class="btn btn-soft" type="button">浏览器直下</button>
+                <button id="copy-proxy-btn" class="btn btn-soft" type="button">复制加速链接</button>
+                <button id="copy-curl-btn" class="btn btn-soft" type="button">复制终端命令</button>
+              </div>
+            </div>
+          </form>
+
+          <div id="status-panel" class="status-panel" role="status" aria-live="polite">
+            <div class="status-top">
+              <span id="status-title" class="status-title">准备就绪</span>
+              <button id="cancel-btn" class="btn btn-cancel" type="button" hidden>取消</button>
+            </div>
+            <div class="progress-track" aria-hidden="true">
+              <div id="progress-fill" class="progress-fill"></div>
+            </div>
+            <div id="telemetry" class="telemetry"></div>
           </div>
         </div>
+
+        <!-- Big Panoramic Cloudflare Global Edge Network Illustration -->
+        <figure class="edge-hero-visual" aria-label="Cloudflare 全球边缘节点流式加速示意图">
+          <div class="edge-visual-top">
+            <div>
+              <h2 class="edge-visual-title">Cloudflare 全球边缘网络 · 毫秒级就近接力</h2>
+              <p class="edge-visual-sub">Anycast 自动分配距你物理距离最近的边缘节点，经高速骨干网直连 GitHub 对象存储，全程流式透传不落盘。</p>
+            </div>
+            <div class="edge-stats">
+              <div class="stat-chip">
+                <span class="stat-num">330+</span>
+                <span class="stat-lbl">全球边缘节点</span>
+              </div>
+              <div class="stat-chip">
+                <span class="stat-num">0 MB</span>
+                <span class="stat-lbl">服务端落盘缓存</span>
+              </div>
+              <div class="stat-chip">
+                <span class="stat-num">Anycast</span>
+                <span class="stat-lbl">自动就近路由</span>
+              </div>
+            </div>
+          </div>
+
+          <div class="edge-map-frame">
+            <svg viewBox="0 0 980 320" width="100%" role="img" aria-label="全球边缘节点路由全景图：用户设备就近连接 Cloudflare 边缘节点，经高速骨干直连 GitHub 源站" xmlns="http://www.w3.org/2000/svg">
+              <defs>
+                <radialGradient id="edgeGlow" cx="50%" cy="50%" r="50%">
+                  <stop offset="0%" stop-color="#F38020" stop-opacity="0.32"/>
+                  <stop offset="100%" stop-color="#F38020" stop-opacity="0"/>
+                </radialGradient>
+                <linearGradient id="arcGrad" x1="0%" y1="0%" x2="100%" y2="0%">
+                  <stop offset="0%" stop-color="#F38020"/>
+                  <stop offset="50%" stop-color="#FF9A3C"/>
+                  <stop offset="100%" stop-color="#D95300"/>
+                </linearGradient>
+                <linearGradient id="cardGrad" x1="0%" y1="0%" x2="100%" y2="100%">
+                  <stop offset="0%" stop-color="#FF9436"/>
+                  <stop offset="100%" stop-color="#D95300"/>
+                </linearGradient>
+              </defs>
+
+              <!-- Soft Stylized World Dot Silhouette -->
+              <g fill="#E7D8C9" opacity="0.65">
+                <!-- Americas -->
+                <circle cx="150" cy="110" r="3"/><circle cx="168" cy="102" r="3"/><circle cx="186" cy="108" r="3"/><circle cx="204" cy="118" r="3"/>
+                <circle cx="156" cy="128" r="3"/><circle cx="174" cy="126" r="3"/><circle cx="192" cy="134" r="3"/><circle cx="210" cy="140" r="3"/>
+                <circle cx="172" cy="148" r="3"/><circle cx="190" cy="154" r="3"/><circle cx="208" cy="168" r="3"/><circle cx="222" cy="186" r="3"/>
+                <circle cx="236" cy="204" r="3"/><circle cx="250" cy="222" r="3"/><circle cx="240" cy="242" r="3"/><circle cx="228" cy="256" r="3"/>
+                <!-- Europe & Africa -->
+                <circle cx="430" cy="94" r="3"/><circle cx="448" cy="88" r="3"/><circle cx="468" cy="92" r="3"/><circle cx="486" cy="98" r="3"/>
+                <circle cx="438" cy="112" r="3"/><circle cx="458" cy="110" r="3"/><circle cx="478" cy="116" r="3"/><circle cx="496" cy="122" r="3"/>
+                <circle cx="452" cy="142" r="3"/><circle cx="472" cy="146" r="3"/><circle cx="492" cy="152" r="3"/><circle cx="466" cy="170" r="3"/>
+                <circle cx="486" cy="176" r="3"/><circle cx="478" cy="198" r="3"/><circle cx="494" cy="214" r="3"/><circle cx="484" cy="236" r="3"/>
+                <!-- Asia & Oceania -->
+                <circle cx="560" cy="96" r="3"/><circle cx="582" cy="92" r="3"/><circle cx="606" cy="96" r="3"/><circle cx="630" cy="100" r="3"/>
+                <circle cx="654" cy="104" r="3"/><circle cx="678" cy="110" r="3"/><circle cx="702" cy="116" r="3"/><circle cx="726" cy="122" r="3"/>
+                <circle cx="576" cy="118" r="3"/><circle cx="600" cy="120" r="3"/><circle cx="624" cy="124" r="3"/><circle cx="648" cy="128" r="3"/>
+                <circle cx="672" cy="134" r="3"/><circle cx="696" cy="140" r="3"/><circle cx="720" cy="144" r="3"/><circle cx="744" cy="142" r="3"/>
+                <circle cx="634" cy="150" r="3"/><circle cx="658" cy="156" r="3"/><circle cx="682" cy="164" r="3"/><circle cx="706" cy="172" r="3"/>
+                <circle cx="728" cy="186" r="3"/><circle cx="752" cy="216" r="3"/><circle cx="776" cy="224" r="3"/><circle cx="798" cy="232" r="3"/>
+                <circle cx="764" cy="240" r="3"/><circle cx="788" cy="248" r="3"/>
+              </g>
+
+              <!-- Ambient Edge Glows -->
+              <circle cx="490" cy="158" r="118" fill="url(#edgeGlow)"/>
+              <circle cx="732" cy="148" r="56" fill="url(#edgeGlow)"/>
+              <circle cx="196" cy="146" r="56" fill="url(#edgeGlow)"/>
+
+              <!-- Global Edge Mesh Connections -->
+              <g stroke="#F38020" stroke-opacity="0.28" stroke-width="1.5" fill="none" stroke-dasharray="4 5">
+                <path d="M490 158 Q 360 72, 196 146"/>
+                <path d="M490 158 Q 610 82, 732 148"/>
+                <path d="M490 158 Q 585 230, 686 196"/>
+                <path d="M490 158 Q 415 225, 316 196"/>
+              </g>
+
+              <!-- Primary High-Speed Stream Arcs -->
+              <path d="M180 162 Q 335 78, 490 158" stroke="url(#arcGrad)" stroke-width="3.5" fill="none" stroke-linecap="round"/>
+              <path d="M490 158 Q 645 78, 800 162" stroke="url(#arcGrad)" stroke-width="3.5" fill="none" stroke-linecap="round"/>
+
+              <!-- Satellite PoP Nodes -->
+              <g>
+                <circle cx="316" cy="196" r="5" fill="#F38020"/>
+                <text x="316" y="216" text-anchor="middle" fill="#68625C" font-size="11" font-family="ui-monospace">Frankfurt</text>
+
+                <circle cx="686" cy="196" r="5" fill="#F38020"/>
+                <text x="686" y="216" text-anchor="middle" fill="#68625C" font-size="11" font-family="ui-monospace">Singapore</text>
+
+                <circle cx="732" cy="148" r="5.5" fill="#F38020"/>
+                <text x="732" y="134" text-anchor="middle" fill="#68625C" font-size="11" font-family="ui-monospace">Tokyo</text>
+
+                <circle cx="246" cy="126" r="5" fill="#F38020"/>
+                <text x="246" y="112" text-anchor="middle" fill="#68625C" font-size="11" font-family="ui-monospace">San Jose</text>
+              </g>
+
+              <!-- Left Card: User Device -->
+              <g transform="translate(52, 122)">
+                <rect width="164" height="80" rx="16" fill="#FFFFFF" stroke="#FBD0A8" stroke-width="1.5"/>
+                <circle cx="28" cy="40" r="14" fill="#FFF3E6"/>
+                <path d="M22 36h12v7H22zM20 45h16" stroke="#B84200" stroke-width="1.8" stroke-linecap="round" fill="none"/>
+                <text x="52" y="36" fill="#1C1917" font-size="14" font-weight="800" font-family="system-ui">你的设备</text>
+                <text x="52" y="55" fill="#68625C" font-size="11.5" font-family="system-ui">浏览器 / VPS / upy</text>
+              </g>
+
+              <!-- Center Hero Card: Cloudflare Edge Node (upa) -->
+              <g transform="translate(384, 108)">
+                <rect width="212" height="100" rx="20" fill="url(#cardGrad)"/>
+                <rect x="4" y="4" width="204" height="92" rx="16" fill="none" stroke="#FFFFFF" stroke-opacity="0.35" stroke-width="1.2"/>
+                <text x="106" y="38" text-anchor="middle" fill="#FFFFFF" font-size="12" font-weight="700" font-family="ui-monospace" letter-spacing="0.06em">CLOUDFLARE EDGE</text>
+                <text x="106" y="62" text-anchor="middle" fill="#FFFFFF" font-size="18" font-weight="800" font-family="system-ui">upa 就近边缘节点</text>
+                <text x="106" y="83" text-anchor="middle" fill="#FFF3E6" font-size="11.5" font-family="system-ui">流式接力 · 零存储 · 自动剥离鉴权</text>
+              </g>
+
+              <!-- Right Card: GitHub / S3 Origin -->
+              <g transform="translate(764, 122)">
+                <rect width="164" height="80" rx="16" fill="#FFFFFF" stroke="#FBD0A8" stroke-width="1.5"/>
+                <circle cx="28" cy="40" r="14" fill="#FFF3E6"/>
+                <path d="M28 31v18M21 38l7-7 7 7" stroke="#B84200" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" fill="none"/>
+                <text x="52" y="36" fill="#1C1917" font-size="14" font-weight="800" font-family="system-ui">GitHub 源站</text>
+                <text x="52" y="55" fill="#68625C" font-size="11.5" font-family="system-ui">Releases &amp; S3 直链</text>
+              </g>
+
+              <!-- Route Badges -->
+              <g>
+                <rect x="242" y="74" width="124" height="26" rx="13" fill="#FFF3E6" stroke="#FBD0A8"/>
+                <text x="304" y="91" text-anchor="middle" fill="#B84200" font-size="11.5" font-weight="700" font-family="system-ui">就近接入 · 低延迟</text>
+
+                <rect x="614" y="74" width="124" height="26" rx="13" fill="#FFF3E6" stroke="#FBD0A8"/>
+                <text x="676" y="91" text-anchor="middle" fill="#B84200" font-size="11.5" font-weight="700" font-family="system-ui">高速骨干 · 稳态回源</text>
+              </g>
+
+              <!-- Bottom Strip Labels -->
+              <text x="490" y="294" text-anchor="middle" fill="#68625C" font-size="12" font-family="system-ui">
+                数据全程在边缘节点内存中流式转发，无需等待中转下载，首字节到达即开始写入你的硬盘
+              </text>
+            </svg>
+          </div>
+        </figure>
       </div>
     </section>
 
@@ -931,14 +1070,14 @@ export function renderHomeHtml(origin: string = SITE_ORIGIN): string {
             </div>
 
             <div class="diagram-box" aria-hidden="true">
-              <svg viewBox="0 0 420 76" width="100%" height="76" fill="none" xmlns="http://www.w3.org/2000/svg">
-                <rect x="4" y="18" width="96" height="40" rx="10" fill="#FFFFFF" stroke="#D3CBC0"/>
-                <text x="52" y="43" text-anchor="middle" fill="#121215" font-size="13" font-weight="700" font-family="system-ui">你的电脑</text>
-                <path d="M104 38 H314" stroke="#DC2626" stroke-width="2.5" stroke-dasharray="6 6"/>
-                <rect x="164" y="24" width="92" height="28" rx="14" fill="#FEF2F2" stroke="#FECACA"/>
-                <text x="210" y="42" text-anchor="middle" fill="#B91C1C" font-size="12" font-weight="700" font-family="system-ui">绕路拥堵</text>
-                <rect x="320" y="18" width="96" height="40" rx="10" fill="#FFFFFF" stroke="#D3CBC0"/>
-                <text x="368" y="43" text-anchor="middle" fill="#121215" font-size="13" font-weight="700" font-family="system-ui">GitHub</text>
+              <svg viewBox="0 0 420 72" width="100%" height="72" fill="none" xmlns="http://www.w3.org/2000/svg">
+                <rect x="4" y="16" width="96" height="40" rx="10" fill="#FFFFFF" stroke="#DECFC0"/>
+                <text x="52" y="41" text-anchor="middle" fill="#1C1917" font-size="13" font-weight="700" font-family="system-ui">你的电脑</text>
+                <path d="M104 36 H314" stroke="#DC2626" stroke-width="2.5" stroke-dasharray="6 6"/>
+                <rect x="164" y="22" width="92" height="28" rx="14" fill="#FEF2F2" stroke="#FECACA"/>
+                <text x="210" y="40" text-anchor="middle" fill="#B91C1C" font-size="12" font-weight="700" font-family="system-ui">绕路拥堵</text>
+                <rect x="320" y="16" width="96" height="40" rx="10" fill="#FFFFFF" stroke="#DECFC0"/>
+                <text x="368" y="41" text-anchor="middle" fill="#1C1917" font-size="13" font-weight="700" font-family="system-ui">GitHub</text>
               </svg>
             </div>
 
@@ -964,23 +1103,23 @@ export function renderHomeHtml(origin: string = SITE_ORIGIN): string {
             </div>
 
             <div class="diagram-box" aria-hidden="true">
-              <svg viewBox="0 0 420 76" width="100%" height="76" fill="none" xmlns="http://www.w3.org/2000/svg">
-                <rect x="4" y="18" width="88" height="40" rx="10" fill="#1E1E24" stroke="#32323D"/>
-                <text x="48" y="43" text-anchor="middle" fill="#FFFFFF" font-size="13" font-weight="700" font-family="system-ui">你的电脑</text>
-                <path d="M96 38 H152" stroke="#F38020" stroke-width="3"/>
-                <rect x="156" y="14" width="108" height="48" rx="12" fill="#F38020"/>
-                <text x="210" y="36" text-anchor="middle" fill="#121215" font-size="13" font-weight="800" font-family="system-ui">upa 边缘节点</text>
-                <text x="210" y="52" text-anchor="middle" fill="#121215" font-size="11" font-weight="600" font-family="ui-monospace">流式直传</text>
-                <path d="M268 38 H324" stroke="#F38020" stroke-width="3"/>
-                <rect x="328" y="18" width="88" height="40" rx="10" fill="#1E1E24" stroke="#32323D"/>
-                <text x="372" y="43" text-anchor="middle" fill="#FFFFFF" font-size="13" font-weight="700" font-family="system-ui">GitHub</text>
+              <svg viewBox="0 0 420 72" width="100%" height="72" fill="none" xmlns="http://www.w3.org/2000/svg">
+                <rect x="4" y="16" width="88" height="40" rx="10" fill="#FFFFFF" stroke="#FBD0A8"/>
+                <text x="48" y="41" text-anchor="middle" fill="#1C1917" font-size="13" font-weight="700" font-family="system-ui">你的电脑</text>
+                <path d="M96 36 H152" stroke="#E55E00" stroke-width="3"/>
+                <rect x="156" y="12" width="108" height="48" rx="12" fill="#D95300"/>
+                <text x="210" y="34" text-anchor="middle" fill="#FFFFFF" font-size="13" font-weight="800" font-family="system-ui">upa 边缘节点</text>
+                <text x="210" y="50" text-anchor="middle" fill="#FFF3E6" font-size="11" font-weight="600" font-family="ui-monospace">流式直传</text>
+                <path d="M268 36 H324" stroke="#E55E00" stroke-width="3"/>
+                <rect x="328" y="16" width="88" height="40" rx="10" fill="#FFFFFF" stroke="#FBD0A8"/>
+                <text x="372" y="41" text-anchor="middle" fill="#1C1917" font-size="13" font-weight="700" font-family="system-ui">GitHub</text>
               </svg>
             </div>
 
             <div class="speed-row">
               <div class="speed-meta">
                 <span>就近边缘接力</span>
-                <span style="color:#B54400">高速稳定 · 零内存落盘</span>
+                <span style="color:#B84200">高速稳定 · 零内存落盘</span>
               </div>
               <div class="speed-bar"><div class="speed-fill-fast"></div></div>
             </div>
@@ -1005,7 +1144,7 @@ export function renderHomeHtml(origin: string = SITE_ORIGIN): string {
         <div class="feature-grid">
           <article class="feature-card">
             <div class="feature-icon" aria-hidden="true">
-              <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="#B54400" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3v12"/><path d="m7 10 5 5 5-5"/><path d="M5 20h14"/></svg>
+              <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="#B84200" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3v12"/><path d="m7 10 5 5 5-5"/><path d="M5 20h14"/></svg>
             </div>
             <h3>打开即用，直接存硬盘</h3>
             <p>无需安装任何插件或客户端。桌面端 Chrome / Edge 直接流式写入本地文件，不占内存；Safari 与手机自动走原生下载。</p>
@@ -1013,7 +1152,7 @@ export function renderHomeHtml(origin: string = SITE_ORIGIN): string {
 
           <article class="feature-card">
             <div class="feature-icon" aria-hidden="true">
-              <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="#B54400" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="11" width="18" height="11" rx="2"/><path d="M7 11V7a5 5 0 0 1 10 0v4"/></svg>
+              <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="#B84200" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="11" width="18" height="11" rx="2"/><path d="M7 11V7a5 5 0 0 1 10 0v4"/></svg>
             </div>
             <h3>不存文件，不留任何记录</h3>
             <p>纯内存转发不落盘，默认关闭日志记录；私有仓库凭证仅在单次请求中临时透传，用完即焚。</p>
@@ -1021,7 +1160,7 @@ export function renderHomeHtml(origin: string = SITE_ORIGIN): string {
 
           <article class="feature-card">
             <div class="feature-icon" aria-hidden="true">
-              <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="#B54400" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><polyline points="4 17 10 11 4 5"/><line x1="12" y1="19" x2="20" y2="19"/></svg>
+              <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="#B84200" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><polyline points="4 17 10 11 4 5"/><line x1="12" y1="19" x2="20" y2="19"/></svg>
             </div>
             <h3>终端、VPS 与 upy 无缝配合</h3>
             <p>不仅能在浏览器里下，服务器部署脚本、Dockerfile 与 <code>upy</code> 只需改一行配置，即可给公开与私有 Release 全面提速。</p>
@@ -1036,15 +1175,15 @@ export function renderHomeHtml(origin: string = SITE_ORIGIN): string {
           <div>
             <h2>需要私有仓库下载、API 兼容或自部署？</h2>
             <p>
-              我们把完整的技术原理、安全白名单说明、<code>curl</code> / <code>upy</code> / <code>Dockerfile</code> 实战示例与一键部署指南都整理在了独立文档页。
+              完整的技术原理、边缘安全白名单、<code>curl</code> / <code>upy</code> / <code>Dockerfile</code> 实战示例与一键部署指南都已整理在独立文档页。
             </p>
             <div class="banner-actions">
               <a class="btn-link-cf" href="/docs">查看技术原理与完整文档 →</a>
-              <a class="btn-link-dark" href="${UPY_REPO_URL}" target="_blank" rel="noopener noreferrer">配合 upy 自动部署</a>
+              <a class="btn-link-light" href="${UPY_REPO_URL}" target="_blank" rel="noopener noreferrer">配合 upy 自动部署</a>
             </div>
           </div>
 
-          <pre class="mini-term"><span class="tok-c"># 一行命令高速拉取最新 Release</span>
+          <pre class="mini-code"><span class="tok-c"># 一行命令高速拉取最新 Release</span>
 <span class="tok-k">curl</span> -fL -o SHA256SUMS \\
   <span class="tok-s">"${safeOrigin}/r/AaronConlon/upy/latest/SHA256SUMS"</span>
 
@@ -1248,7 +1387,7 @@ export function renderHomeHtml(origin: string = SITE_ORIGIN): string {
         cancelBtn.hidden = false;
 
         const startedAt = performance.now();
-        setStatus('info', '正在连接加速节点…', parsed.filename, 6);
+        setStatus('info', '正在连接 Cloudflare 边缘节点…', parsed.filename, 6);
 
         let writable = null;
         try {
@@ -1316,7 +1455,7 @@ export function renderDocsHtml(origin: string = SITE_ORIGIN): string {
   <title>技术原理与 API 文档 — upa GitHub Release 加速代理</title>
   <meta name="description" content="了解 upa 基于 Cloudflare Workers 的无状态透传架构、302 拦截与鉴权剥离、完整 API 端点规格、curl/upy/Dockerfile 示例与自部署指南。">
   <meta name="robots" content="index, follow">
-  <meta name="theme-color" content="#121215">
+  <meta name="theme-color" content="#F38020">
   <link rel="canonical" href="${canonicalUrl}">
   <link rel="icon" type="image/svg+xml" href="/favicon.svg">
   <meta property="og:type" content="article">
@@ -1350,12 +1489,7 @@ export function renderDocsHtml(origin: string = SITE_ORIGIN): string {
       font-weight: 800;
     }
 
-    .doc-lead {
-      margin: 0;
-      max-width: 700px;
-      font-size: 16px;
-      color: var(--ink-secondary);
-    }
+    .doc-lead { margin: 0; max-width: 700px; font-size: 16px; color: var(--ink-secondary); }
 
     section { padding: 38px 0; }
     .section-kicker {
@@ -1368,34 +1502,26 @@ export function renderDocsHtml(origin: string = SITE_ORIGIN): string {
       margin-bottom: 6px;
     }
 
-    h2 {
-      margin: 0 0 8px;
-      font-size: 24px;
-      font-weight: 800;
-      letter-spacing: -0.02em;
-    }
-
+    h2 { margin: 0 0 8px; font-size: 24px; font-weight: 800; letter-spacing: -0.02em; }
     .section-desc { margin: 0 0 20px; color: var(--ink-secondary); font-size: 15px; }
 
-    /* Pipeline */
     .pipeline {
       display: grid;
       grid-template-columns: repeat(4, minmax(0, 1fr));
       gap: 1px;
       background: var(--border);
       border: 1px solid var(--border);
-      border-radius: 12px;
+      border-radius: 14px;
       overflow: hidden;
       margin-bottom: 20px;
     }
-    .pipe-step { background: var(--surface); padding: 16px; }
+    .pipe-step { background: var(--surface-solid); padding: 18px; }
     .pipe-num { font-family: var(--mono); font-size: 11px; font-weight: 700; color: var(--cf-orange-deep); margin-bottom: 4px; }
     .pipe-name { font-size: 14px; font-weight: 700; margin-bottom: 4px; }
     .pipe-desc { font-size: 13px; color: var(--ink-secondary); margin: 0; }
 
-    /* Bento 2x2 */
     .bento-2 { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 16px; }
-    .bento-card { background: var(--surface); border: 1px solid var(--border); border-radius: 14px; padding: 20px; }
+    .bento-card { background: var(--surface); border: 1px solid var(--border); border-radius: 16px; padding: 22px; }
     .bento-idx {
       display: inline-block;
       font-family: var(--mono);
@@ -1411,35 +1537,38 @@ export function renderDocsHtml(origin: string = SITE_ORIGIN): string {
     .bento-card h3 { margin: 0 0 8px; font-size: 16px; font-weight: 700; }
     .bento-card p { margin: 0; font-size: 14px; color: var(--ink-secondary); }
 
-    /* Tabs */
+    /* Light Tabbed Docs Shell */
     .docs-shell {
-      background: var(--dark);
-      border: 1px solid var(--dark-border);
-      border-radius: 16px;
+      background: rgba(255, 255, 255, 0.94);
+      border: 1.5px solid var(--cf-orange-border);
+      border-radius: 18px;
       overflow: hidden;
+      box-shadow: 0 14px 36px -24px rgba(243, 128, 32, 0.25);
     }
     .tab-bar {
       display: flex;
       gap: 6px;
       overflow-x: auto;
       padding: 12px 16px;
-      background: var(--dark-elevated);
-      border-bottom: 1px solid var(--dark-border);
+      background: #FFF6EC;
+      border-bottom: 1px solid var(--cf-orange-border);
     }
     .tab-btn {
       font-family: var(--mono);
       font-size: 13px;
       font-weight: 600;
-      color: var(--dark-muted);
+      color: var(--ink-secondary);
       background: transparent;
       border: 1px solid transparent;
-      border-radius: 8px;
+      border-radius: 9px;
       padding: 8px 14px;
       min-height: 38px;
       cursor: pointer;
       white-space: nowrap;
     }
-    .tab-btn[aria-selected="true"] { color: #121215; background: var(--cf-orange); }
+    .tab-btn:hover { background: rgba(243, 128, 32, 0.1); color: var(--ink); }
+    .tab-btn[aria-selected="true"] { color: #FFFFFF; background: var(--cf-orange-btn); }
+
     .doc-panel { display: none; padding: 20px; }
     .doc-panel.is-active { display: block; }
     .doc-panel-head {
@@ -1450,43 +1579,42 @@ export function renderDocsHtml(origin: string = SITE_ORIGIN): string {
       flex-wrap: wrap;
       margin-bottom: 14px;
     }
-    .doc-panel-title { font-size: 14px; font-weight: 600; color: var(--dark-ink); }
-    .doc-panel-note { font-size: 13px; color: var(--dark-muted); margin: 4px 0 0; }
+    .doc-panel-title { font-size: 15px; font-weight: 700; color: var(--ink); }
+    .doc-panel-note { font-size: 13px; color: var(--ink-secondary); margin: 4px 0 0; }
 
-    .btn-ghost-dark {
+    .btn-copy-light {
       min-height: 36px;
-      padding: 0 12px;
+      padding: 0 14px;
       font-size: 13px;
       font-weight: 600;
-      color: var(--dark-ink);
-      background: var(--dark-elevated);
-      border: 1px solid var(--dark-border);
+      color: var(--cf-orange-deep);
+      background: var(--cf-orange-soft);
+      border: 1px solid var(--cf-orange-border);
       border-radius: 8px;
       cursor: pointer;
     }
-    .btn-ghost-dark:hover { border-color: rgba(243, 128, 32, 0.55); }
+    .btn-copy-light:hover { background: #FFE6CC; }
 
     .code-box {
       margin: 0;
       padding: 18px;
-      border-radius: 10px;
-      background: #0B0B0E;
-      border: 1px solid #24242C;
+      border-radius: 12px;
+      background: #FFFBF7;
+      border: 1px solid var(--border);
       overflow-x: auto;
       font-family: var(--mono);
       font-size: 13px;
       line-height: 1.65;
-      color: #E4E4E7;
+      color: var(--ink);
     }
-    .tok-c { color: #8B8B99; }
-    .tok-k { color: #FF9A44; }
-    .tok-s { color: #34D399; }
+    .tok-c { color: #78716C; }
+    .tok-k { color: #B84200; font-weight: 700; }
+    .tok-s { color: #047857; }
 
-    /* Table */
     .table-wrap {
-      background: var(--surface);
+      background: var(--surface-solid);
       border: 1px solid var(--border);
-      border-radius: 14px;
+      border-radius: 16px;
       overflow-x: auto;
     }
     table { width: 100%; border-collapse: collapse; font-size: 14px; text-align: left; }
@@ -1495,7 +1623,7 @@ export function renderDocsHtml(origin: string = SITE_ORIGIN): string {
       font-size: 12px;
       font-weight: 700;
       color: var(--ink-muted);
-      background: var(--surface-warm);
+      background: #FFF6EC;
       padding: 12px 16px;
       border-bottom: 1px solid var(--border);
     }
@@ -1514,9 +1642,8 @@ export function renderDocsHtml(origin: string = SITE_ORIGIN): string {
       border-radius: 5px;
     }
 
-    /* FAQ */
     .faq-list { display: grid; gap: 10px; }
-    details { background: var(--surface); border: 1px solid var(--border); border-radius: 10px; padding: 16px 20px; }
+    details { background: var(--surface-solid); border: 1px solid var(--border); border-radius: 12px; padding: 16px 20px; }
     summary {
       cursor: pointer;
       font-weight: 700;
@@ -1589,7 +1716,7 @@ export function renderDocsHtml(origin: string = SITE_ORIGIN): string {
           <article class="bento-card">
             <span class="bento-idx">01 · ZERO-MEMORY</span>
             <h3>零存储与零内存流式落盘</h3>
-            <p>服务端不绑定 KV / D1 / R2；桌面端浏览器优先使用 <code>File System Access API</code> 边读边写磁盘，Safari / 移动端降级为原生流式下载，均无 200 MB 内存限制。</p>
+            <p>服务端不绑定 KV / D1 / R2；桌面端浏览器优先使用 <code>File System Access API</code> 边读边写磁盘，Safari / 移动端降级为原生流式下载，均无大小上限。</p>
           </article>
           <article class="bento-card">
             <span class="bento-idx">02 · ZERO-LOGGING</span>
@@ -1631,7 +1758,7 @@ export function renderDocsHtml(origin: string = SITE_ORIGIN): string {
                 <div class="doc-panel-title">使用 curl 按 Tag + 文件名拉取（免查 Asset ID，支持断点续传）</div>
                 <p class="doc-panel-note">支持 latest、含斜杠的 Tag、-C - 断点续传与 -I 元数据探测。</p>
               </div>
-              <button class="btn-ghost-dark" type="button" data-copy-target="code-curl">复制代码</button>
+              <button class="btn-copy-light" type="button" data-copy-target="code-curl">复制代码</button>
             </div>
             <pre class="code-box" id="code-curl"><span class="tok-c"># 1. 公开仓库最新 Release（直连 github.com，不消耗 API 限额）</span>
 <span class="tok-k">curl</span> -fL -o SHA256SUMS \\
@@ -1658,7 +1785,7 @@ export function renderDocsHtml(origin: string = SITE_ORIGIN): string {
                 <div class="doc-panel-title">在 upy v0.8.11+ 中配置全局代理加速与自更新加速</div>
                 <p class="doc-panel-note">支持填写纯域名自动补全 https://，也可用环境变量 UPY_PROXY_URL 临时覆盖。</p>
               </div>
-              <button class="btn-ghost-dark" type="button" data-copy-target="code-upy">复制代码</button>
+              <button class="btn-copy-light" type="button" data-copy-target="code-upy">复制代码</button>
             </div>
             <pre class="code-box" id="code-upy"><span class="tok-c"># ~/.upy/config.yaml</span>
 <span class="tok-k">github:</span>
@@ -1680,7 +1807,7 @@ UPY_PROXY_URL=<span class="tok-s">${safeOrigin}</span> upy release latest</pre>
                 <div class="doc-panel-title">GitHub Release API 兼容路由（现有 SDK / 脚本替换 apiBase 即可）</div>
                 <p class="doc-panel-note">仅放行 /repos/{owner}/{repo}/releases... 路径。</p>
               </div>
-              <button class="btn-ghost-dark" type="button" data-copy-target="code-api">复制代码</button>
+              <button class="btn-copy-light" type="button" data-copy-target="code-api">复制代码</button>
             </div>
             <pre class="code-box" id="code-api"><span class="tok-c"># 查询 Release 列表</span>
 <span class="tok-k">curl</span> -fsS -H <span class="tok-s">"Authorization: Bearer ghp_your_pat"</span> \\
@@ -1700,7 +1827,7 @@ UPY_PROXY_URL=<span class="tok-s">${safeOrigin}</span> upy release latest</pre>
                 <div class="doc-panel-title">按 Asset ID 单跳下载与 wget 透传示例</div>
                 <p class="doc-panel-note">减少一次元数据查询，适合 CI/CD 场景。</p>
               </div>
-              <button class="btn-ghost-dark" type="button" data-copy-target="code-asset">复制代码</button>
+              <button class="btn-copy-light" type="button" data-copy-target="code-asset">复制代码</button>
             </div>
             <pre class="code-box" id="code-asset"><span class="tok-k">curl</span> -fL -H <span class="tok-s">"Authorization: Bearer ghp_your_pat"</span> \\
   -o app.tar.gz \\
@@ -1716,7 +1843,7 @@ UPY_PROXY_URL=<span class="tok-s">${safeOrigin}</span> upy release latest</pre>
                 <div class="doc-panel-title">Dockerfile BuildKit Secret 安全拉取私有 Release</div>
                 <p class="doc-panel-note">构建完成的镜像层中不留存任何 PAT。</p>
               </div>
-              <button class="btn-ghost-dark" type="button" data-copy-target="code-ci">复制代码</button>
+              <button class="btn-copy-light" type="button" data-copy-target="code-ci">复制代码</button>
             </div>
             <pre class="code-box" id="code-ci"><span class="tok-c"># syntax=docker/dockerfile:1</span>
 <span class="tok-k">FROM</span> alpine:3.21
@@ -1781,7 +1908,7 @@ UPY_PROXY_URL=<span class="tok-s">${safeOrigin}</span> upy release latest</pre>
         <div class="faq-list">
           <details>
             <summary>网页端如何做到「零内存占用、直接流式存入本地电脑」？</summary>
-            <p>桌面端 Chrome / Edge 优先使用 <code>File System Access API</code>（<code>showSaveFilePicker</code>）将 <code>ReadableStream</code> 逐块直接写入磁盘；Safari / Firefox / 移动端自动降级为浏览器原生流式下载，均无 200 MB 内存上限。</p>
+            <p>桌面端 Chrome / Edge 优先使用 <code>File System Access API</code>（<code>showSaveFilePicker</code>）将 <code>ReadableStream</code> 逐块直接写入磁盘；Safari / Firefox / 移动端自动降级为浏览器原生流式下载，均无大小上限。</p>
           </details>
           <details>
             <summary>为什么必须剔除重定向后的 Authorization 头？</summary>
