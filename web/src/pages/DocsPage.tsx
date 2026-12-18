@@ -107,6 +107,11 @@ const FAQ_ITEMS = [
     a: 'GitHub Asset API 返回的 302 目标地址是带有临时签名的 S3 / objects.githubusercontent.com 直链。若继续携带 GitHub Authorization 头会被对象存储返回 400/403，upa 在校验域名白名单后会自动剥离。',
   },
   {
+    id: 'anonymous-metrics',
+    q: '首页的「近 90 天匿名加速」统计会记录我的下载内容或 PAT 吗？',
+    a: '不会。该数字仅通过 Cloudflare Workers Analytics Engine 记录「路由类型（r / asset / github_api / passthrough）与 HTTP 状态码」两个聚合字段，完全不写入仓库名、文件名、URL、IP 或 Authorization 头，且全部代码开源可审计（见 src/analytics.ts 与 GET /stats）。',
+  },
+  {
     id: 'self-host',
     q: '生产环境如何自行部署并配置防滥用？',
     a: '点击顶部「一键部署」或克隆仓库运行 pnpm install && pnpm exec wrangler login && pnpm run deploy，并在 Cloudflare WAF 中配置单 IP 每分钟 60 次请求的 Rate Limiting 规则。',

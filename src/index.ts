@@ -1,3 +1,8 @@
+import {
+  type AnalyticsSQLBinding,
+  handleStatsRoute,
+  recordAnonymousMetric,
+} from './analytics.js';
 import { textError } from './http.js';
 import { handleAssetRoute } from './routes/asset.js';
 import { handleGitHubApiRoute } from './routes/github-api.js';
@@ -8,6 +13,8 @@ import { FAVICON_SVG, ROBOTS_TXT, SITEMAP_XML, renderDocsHtml, renderHomeHtml } 
 
 export interface Env {
   ASSETS?: Fetcher;
+  ANALYTICS?: AnalyticsEngineDataset;
+  ANALYTICS_SQL?: AnalyticsSQLBinding;
 }
 
 export async function handleRequest(
@@ -32,6 +39,10 @@ export async function handleRequest(
             headers: { 'Content-Type': 'application/json; charset=utf-8' },
           })
         : Response.json({ status: 'ok' });
+    }
+
+    if (url.pathname === '/stats') {
+      return handleStatsRoute(request, env?.ANALYTICS_SQL);
     }
 
     if (
@@ -127,6 +138,7 @@ export async function handleRequest(
       fetchImpl,
     });
     if (releaseRes) {
+      recordAnonymousMetric(env?.ANALYTICS, 'r', method, releaseRes.status);
       return releaseRes;
     }
 
@@ -138,6 +150,7 @@ export async function handleRequest(
       fetchImpl,
     });
     if (assetRes) {
+      recordAnonymousMetric(env?.ANALYTICS, 'asset', method, assetRes.status);
       return assetRes;
     }
 
@@ -150,6 +163,7 @@ export async function handleRequest(
       fetchImpl,
     });
     if (githubApiRes) {
+      recordAnonymousMetric(env?.ANALYTICS, 'github_api', method, githubApiRes.status);
       return githubApiRes;
     }
 
@@ -160,6 +174,7 @@ export async function handleRequest(
       fetchImpl,
     });
     if (passthroughRes) {
+      recordAnonymousMetric(env?.ANALYTICS, 'passthrough', method, passthroughRes.status);
       return passthroughRes;
     }
 

@@ -1,12 +1,46 @@
 import { Tooltip } from '@base-ui/react/tooltip';
+import { useEffect, useState } from 'react';
 
 interface EdgeNetworkGraphicProps {
   isStreaming?: boolean;
 }
 
+interface StatsResponse {
+  total?: number;
+  windowDays?: number;
+  available?: boolean;
+}
+
+function formatRelayCount(count: number): string {
+  return new Intl.NumberFormat('zh-CN').format(count);
+}
+
 export function EdgeNetworkGraphic({ isStreaming = false }: EdgeNetworkGraphicProps) {
   const dur = isStreaming ? '1.1s' : '2.4s';
   const reqDur = isStreaming ? '1.6s' : '3.2s';
+  const [relayStats, setRelayStats] = useState<{ total: number; windowDays: number } | null>(null);
+
+  useEffect(() => {
+    let active = true;
+    fetch('/stats', { headers: { Accept: 'application/json' } })
+      .then((res) => (res.ok ? (res.json() as Promise<StatsResponse>) : null))
+      .then((data) => {
+        if (!active || !data || !data.available) return;
+        const total = typeof data.total === 'number' && Number.isFinite(data.total) ? data.total : 0;
+        if (total > 0) {
+          setRelayStats({
+            total,
+            windowDays: typeof data.windowDays === 'number' && data.windowDays > 0 ? data.windowDays : 90,
+          });
+        }
+      })
+      .catch(() => {
+        // Keep static fallback stat chip if /stats is unavailable.
+      });
+    return () => {
+      active = false;
+    };
+  }, []);
 
   return (
     <figure
@@ -52,13 +86,19 @@ export function EdgeNetworkGraphic({ isStreaming = false }: EdgeNetworkGraphicPr
 
           <Tooltip.Root>
             <Tooltip.Trigger render={<div className="stat-chip" tabIndex={0} />}>
-              <span className="stat-num">就近接入</span>
-              <span className="stat-lbl">自动智能路由</span>
+              <span className="stat-num">
+                {relayStats ? formatRelayCount(relayStats.total) : '就近接入'}
+              </span>
+              <span className="stat-lbl">
+                {relayStats ? `近 ${relayStats.windowDays} 天匿名加速` : '自动智能路由'}
+              </span>
             </Tooltip.Trigger>
             <Tooltip.Portal>
               <Tooltip.Positioner sideOffset={8}>
                 <Tooltip.Popup className="bui-tooltip">
-                  无需手动选区，Anycast 自动优选最快回源路径
+                  {relayStats
+                    ? '由 Cloudflare Workers Analytics Engine 纯匿名聚合统计，仅记录路由类型与状态码，绝不记录仓库、文件名、IP 或 PAT'
+                    : '无需手动选区，Anycast 自动优选最快回源路径'}
                 </Tooltip.Popup>
               </Tooltip.Positioner>
             </Tooltip.Portal>

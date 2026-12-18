@@ -13,8 +13,19 @@
       "/repos/*",
       "/https:*",
       "/http:*",
-      "/healthz"
+      "/healthz",
+      "/stats"
     ]
+  },
+  // Pure anonymous aggregate metrics (route kind + HTTP status only; zero repo, filename, IP, or PAT).
+  "analytics_engine_datasets": [
+    {
+      "binding": "ANALYTICS",
+      "dataset": "upa_metrics"
+    }
+  ],
+  "analytics": {
+    "binding": "ANALYTICS_SQL"
   },
   "routes": [
     {
