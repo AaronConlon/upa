@@ -1,0 +1,10 @@
+{
+  "$schema": "node_modules/wrangler/config-schema.json",
+  "name": "upa",
+  "main": "src/index.ts",
+  "compatibility_date": "2026-12-01",
+  // Zero-logging by design: disable persistent invocation logs to avoid retaining request metadata.
+  "observability": {
+    "enabled": false
+  }
+}
