@@ -144,7 +144,6 @@ export function DocsPage() {
 
       <section id="architecture" data-reveal="">
         <div className="container">
-          <div className="section-kicker">Architecture</div>
           <h2>四阶段边缘流式透传架构</h2>
           <p className="section-desc">
             所有请求在单次 Cloudflare Worker 内存生命周期内完成流式转发，无持久化存储、无日志留痕。
@@ -152,22 +151,22 @@ export function DocsPage() {
 
           <div className="pipeline">
             <div className="pipe-step">
-              <div className="pipe-num">STEP 01</div>
+              <div className="pipe-num">01</div>
               <div className="pipe-name">客户端发起请求</div>
               <p className="pipe-desc">浏览器零内存直写，或 CLI 通过 Authorization Header 传入只读 PAT</p>
             </div>
             <div className="pipe-step">
-              <div className="pipe-num">STEP 02</div>
+              <div className="pipe-num">02</div>
               <div className="pipe-name">边缘安全校验</div>
               <p className="pipe-desc">拦截 Query 传参泄露，校验路径白名单与合法 Authorization 格式</p>
             </div>
             <div className="pipe-step">
-              <div className="pipe-num">STEP 03</div>
+              <div className="pipe-num">03</div>
               <div className="pipe-name">拦截 302 剥离鉴权</div>
               <p className="pipe-desc">逐跳校验 S3/GitHub 域名白名单防 SSRF，向签名链接发起请求前剥离 Auth 头</p>
             </div>
             <div className="pipe-step">
-              <div className="pipe-num">STEP 04</div>
+              <div className="pipe-num">04</div>
               <div className="pipe-name">零落盘流式返回</div>
               <p className="pipe-desc">透传 Content-Length 与 Range，私有响应强制 Cache-Control: private, no-store</p>
             </div>
@@ -175,28 +174,24 @@ export function DocsPage() {
 
           <div className="bento-2">
             <article className="bento-card">
-              <span className="bento-idx">01 · ZERO-MEMORY</span>
               <h3>零存储与零内存流式落盘</h3>
               <p>
                 服务端不绑定 KV / D1 / R2；桌面端浏览器优先使用 <code>File System Access API</code> 边读边写磁盘，Safari / 移动端降级为原生流式下载，均无大小上限。
               </p>
             </article>
             <article className="bento-card">
-              <span className="bento-idx">02 · ZERO-LOGGING</span>
               <h3>Header 鉴权与零留痕</h3>
               <p>
                 禁止 URL Query 传参（拦截 <code>token</code>/<code>pat</code> 等）；<code>wrangler.jsonc</code> 关闭持久化调用日志，私有响应附加 <code>Cache-Control: private, no-store</code>。
               </p>
             </article>
             <article className="bento-card">
-              <span className="bento-idx">03 · RATE-LIMIT SAFE</span>
               <h3>公开免 API 配额 &amp; 私有 HEAD 兼容</h3>
               <p>
                 未携带 Token 的 <code>/r/...</code> 直连 <code>github.com</code> 绕过 60 次/小时匿名限流；私有 <code>HEAD</code> 请求直接走 Metadata API，避免 S3 预签名返回 <code>403</code>。
               </p>
             </article>
             <article className="bento-card">
-              <span className="bento-idx">04 · SSRF GUARD</span>
               <h3>严格白名单与含斜杠 Tag 支持</h3>
               <p>
                 手动跟踪最多 3 跳重定向并校验 <code>https:</code> 与 GitHub 官方存储域；自动清洗 RFC 5987 文件名并支持 <code>cli/v1.2.0</code> 类含 <code>/</code> 的 Git Tag。
@@ -208,7 +203,6 @@ export function DocsPage() {
 
       <section id="examples" data-reveal="">
         <div className="container">
-          <div className="section-kicker">Examples</div>
           <h2>CLI、upy 与 CI/CD 接入示例</h2>
           <p className="section-desc">按场景切换标签，一键复制即可在终端或服务器中运行。</p>
 
@@ -246,7 +240,6 @@ export function DocsPage() {
 
       <section id="endpoints" data-reveal="">
         <div className="container">
-          <div className="section-kicker">API Reference</div>
           <h2>完整端点规格速查表</h2>
           <p className="section-desc">
             所有下载端点仅允许 <code>GET</code> 与 <code>HEAD</code> 方法，禁止 Query 传入敏感凭证。
@@ -294,7 +287,6 @@ export function DocsPage() {
 
       <section id="faq" data-reveal="">
         <div className="container">
-          <div className="section-kicker">FAQ</div>
           <h2>技术常见问题</h2>
           <Accordion.Root className="bui-accordion" defaultValue={['zero-mem']}>
             {FAQ_ITEMS.map((item) => (

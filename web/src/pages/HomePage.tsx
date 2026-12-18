@@ -30,7 +30,6 @@ export function HomePage() {
       <section id="compare" data-reveal="">
         <div className="container">
           <div className="section-head">
-            <div className="section-kicker">Before &amp; After</div>
             <h2>直观对比：告别跨洋龟速与中断</h2>
             <p className="section-desc">
               不用配置代理软件、不用忍受浏览器下载卡死，打开网页就能把大文件稳稳存到本地。
@@ -41,32 +40,30 @@ export function HomePage() {
             <article className="compare-card">
               <div className="compare-top">
                 <h3 className="compare-title">传统直连 GitHub</h3>
-                <span className="pill-muted">直连源站</span>
+                <span className="compare-tag">直连源站</span>
               </div>
 
-              <div className="diagram-box" aria-hidden="true">
-                <svg
-                  viewBox="0 0 420 72"
-                  width="100%"
-                  height="72"
-                  fill="none"
-                  xmlns="http://www.w3.org/2000/svg"
-                >
-                  <rect x="4" y="16" width="96" height="40" rx="10" fill="#FFFFFF" stroke="#DECFC0" />
-                  <text x="52" y="41" textAnchor="middle" fill="#1C1917" fontSize="13" fontWeight="700" fontFamily="system-ui">
-                    你的电脑
-                  </text>
-                  <path d="M104 36 H314" stroke="#DC2626" strokeWidth="2.5" strokeDasharray="6 6" />
-                  <rect x="164" y="22" width="92" height="28" rx="14" fill="#FEF2F2" stroke="#FECACA" />
-                  <text x="210" y="40" textAnchor="middle" fill="#B91C1C" fontSize="12" fontWeight="700" fontFamily="system-ui">
-                    绕路拥堵
-                  </text>
-                  <rect x="320" y="16" width="96" height="40" rx="10" fill="#FFFFFF" stroke="#DECFC0" />
-                  <text x="368" y="41" textAnchor="middle" fill="#1C1917" fontSize="13" fontWeight="700" fontFamily="system-ui">
-                    GitHub
-                  </text>
-                </svg>
-              </div>
+              <svg
+                viewBox="0 0 420 64"
+                width="100%"
+                height="64"
+                fill="none"
+                aria-hidden="true"
+                xmlns="http://www.w3.org/2000/svg"
+              >
+                <rect x="2" y="12" width="96" height="40" rx="10" fill="#FFFFFF" />
+                <text x="50" y="37" textAnchor="middle" fill="#111827" fontSize="13" fontWeight="600" fontFamily="var(--sans)">
+                  你的电脑
+                </text>
+                <path d="M104 32 H314" stroke="#DC2626" strokeWidth="2.2" strokeDasharray="6 6" />
+                <text x="210" y="24" textAnchor="middle" fill="#B91C1C" fontSize="12" fontWeight="600" fontFamily="var(--sans)">
+                  绕路拥堵
+                </text>
+                <rect x="322" y="12" width="96" height="40" rx="10" fill="#FFFFFF" />
+                <text x="370" y="37" textAnchor="middle" fill="#111827" fontSize="13" fontWeight="600" fontFamily="var(--sans)">
+                  GitHub
+                </text>
+              </svg>
 
               <div className="speed-row">
                 <div className="speed-meta">
@@ -97,41 +94,37 @@ export function HomePage() {
             <article className="compare-card is-upa">
               <div className="compare-top">
                 <h3 className="compare-title">使用 upa 边缘加速</h3>
-                <span className="pill-orange">Cloudflare 接力</span>
+                <span className="compare-tag">Cloudflare 接力</span>
               </div>
 
-              <div className="diagram-box" aria-hidden="true">
-                <svg
-                  viewBox="0 0 420 72"
-                  width="100%"
-                  height="72"
-                  fill="none"
-                  xmlns="http://www.w3.org/2000/svg"
-                >
-                  <rect x="4" y="16" width="88" height="40" rx="10" fill="#FFFFFF" stroke="#FBD0A8" />
-                  <text x="48" y="41" textAnchor="middle" fill="#1C1917" fontSize="13" fontWeight="700" fontFamily="system-ui">
-                    你的电脑
-                  </text>
-                  <path d="M96 36 H152" stroke="#E55E00" strokeWidth="3" />
-                  <rect x="156" y="12" width="108" height="48" rx="12" fill="#D95300" />
-                  <text x="210" y="34" textAnchor="middle" fill="#FFFFFF" fontSize="13" fontWeight="800" fontFamily="system-ui">
-                    upa 边缘节点
-                  </text>
-                  <text x="210" y="50" textAnchor="middle" fill="#FFF3E6" fontSize="11" fontWeight="600" fontFamily="ui-monospace">
-                    流式直传
-                  </text>
-                  <path d="M268 36 H324" stroke="#E55E00" strokeWidth="3" />
-                  <rect x="328" y="16" width="88" height="40" rx="10" fill="#FFFFFF" stroke="#FBD0A8" />
-                  <text x="372" y="41" textAnchor="middle" fill="#1C1917" fontSize="13" fontWeight="700" fontFamily="system-ui">
-                    GitHub
-                  </text>
-                </svg>
-              </div>
+              <svg
+                viewBox="0 0 420 64"
+                width="100%"
+                height="64"
+                fill="none"
+                aria-hidden="true"
+                xmlns="http://www.w3.org/2000/svg"
+              >
+                <rect x="2" y="12" width="88" height="40" rx="10" fill="#FFFFFF" />
+                <text x="46" y="37" textAnchor="middle" fill="#111827" fontSize="13" fontWeight="600" fontFamily="var(--sans)">
+                  你的电脑
+                </text>
+                <path d="M94 32 H152" stroke="#D95300" strokeWidth="2.8" />
+                <rect x="156" y="10" width="108" height="44" rx="12" fill="#D95300" />
+                <text x="210" y="37" textAnchor="middle" fill="#FFFFFF" fontSize="13" fontWeight="700" fontFamily="var(--sans)">
+                  upa 边缘节点
+                </text>
+                <path d="M268 32 H326" stroke="#D95300" strokeWidth="2.8" />
+                <rect x="330" y="12" width="88" height="40" rx="10" fill="#FFFFFF" />
+                <text x="374" y="37" textAnchor="middle" fill="#111827" fontSize="13" fontWeight="600" fontFamily="var(--sans)">
+                  GitHub
+                </text>
+              </svg>
 
               <div className="speed-row">
                 <div className="speed-meta">
                   <span>就近边缘接力</span>
-                  <span style={{ color: '#B84200' }}>高速稳定 · 零内存落盘</span>
+                  <span style={{ color: '#C2410C' }}>高速稳定 · 零内存落盘</span>
                 </div>
                 <div className="speed-bar">
                   <div className="speed-fill-fast" />
@@ -160,14 +153,13 @@ export function HomePage() {
       <section id="highlights">
         <div className="container">
           <div className="section-head" data-reveal="">
-            <div className="section-kicker">Why upa</div>
             <h2>专注一件事，把下载体验做到极致</h2>
           </div>
 
           <div className="feature-grid">
             <article className="feature-card" data-reveal="">
               <div className="feature-icon" aria-hidden="true">
-                <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="#B84200" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round">
+                <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="#C2410C" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round">
                   <path d="M12 3v12" />
                   <path d="m7 10 5 5 5-5" />
                   <path d="M5 20h14" />
@@ -181,7 +173,7 @@ export function HomePage() {
 
             <article className="feature-card" data-reveal="" data-reveal-delay="1">
               <div className="feature-icon" aria-hidden="true">
-                <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="#B84200" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round">
+                <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="#C2410C" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round">
                   <rect x="3" y="11" width="18" height="11" rx="2" />
                   <path d="M7 11V7a5 5 0 0 1 10 0v4" />
                 </svg>
@@ -194,7 +186,7 @@ export function HomePage() {
 
             <article className="feature-card" data-reveal="" data-reveal-delay="2">
               <div className="feature-icon" aria-hidden="true">
-                <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="#B84200" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round">
+                <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="#C2410C" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round">
                   <polyline points="4 17 10 11 4 5" />
                   <line x1="12" y1="19" x2="20" y2="19" />
                 </svg>
@@ -214,7 +206,7 @@ export function HomePage() {
             <div>
               <h2>需要私有仓库下载、API 兼容或自部署？</h2>
               <p>
-                完整的技术原理、边缘安全白名单、<code>curl</code> / <code>upy</code> / <code>Dockerfile</code> 实战示例与一键部署指南都已整理在独立文档页。
+                完整的技术原理、安全白名单、<code>curl</code> / <code>upy</code> / <code>Dockerfile</code> 实战示例与一键部署指南都已整理在独立文档页。
               </p>
               <div className="banner-actions">
                 <a className="btn-link-cf" href="/docs">
