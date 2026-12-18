@@ -156,12 +156,7 @@ html.has-reveal [data-reveal-delay="2"] { transition-delay: 160ms; }
 
 /* Header */
 header {
-  position: sticky;
-  top: 0;
-  z-index: 30;
-  background: rgba(255, 255, 255, 0.88);
-  backdrop-filter: blur(12px);
-  border-bottom: 1px solid var(--divider);
+  background: transparent;
 }
 
 .nav-bar {
