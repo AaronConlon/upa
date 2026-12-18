@@ -182,8 +182,8 @@ export function EdgeNetworkGraphic({ isStreaming = false }: EdgeNetworkGraphicPr
           <rect width="164" height="78" rx="14" fill="#FFFFFF" />
           <circle cx="28" cy="39" r="14" fill="#F3F4F6" />
           <path d="M22 35h12v7H22zM20 44h16" stroke="#111827" strokeWidth="1.8" strokeLinecap="round" fill="none" />
-          <text x="52" y="35" fill="#111827" fontSize="14" fontWeight="700" fontFamily="var(--sans)">你的设备</text>
-          <text x="52" y="54" fill="#6B7280" fontSize="11.5" fontFamily="var(--sans)">浏览器 / VPS / upy</text>
+          <text x="52" y="35" fill="#111827" fontSize="14" fontWeight="700" fontFamily="var(--sans)">VPS / 终端</text>
+          <text x="52" y="54" fill="#6B7280" fontSize="11.5" fontFamily="var(--sans)">upy / curl / 浏览器</text>
         </g>
 
         {/* Center Highlight Node: Cloudflare Edge */}
@@ -215,7 +215,7 @@ export function EdgeNetworkGraphic({ isStreaming = false }: EdgeNetworkGraphicPr
         </text>
 
         <text x="490" y="276" textAnchor="middle" fill="#6B7280" fontSize="12" fontFamily="var(--sans)">
-          数据全程在边缘节点内存中流式转发，首字节到达即开始写入本地硬盘
+          数据全程在边缘节点内存中流式转发，绝不记录 PAT 与下载记录
         </text>
       </svg>
 
@@ -259,8 +259,8 @@ export function EdgeNetworkGraphic({ isStreaming = false }: EdgeNetworkGraphicPr
         <rect x="24" y="8" width="292" height="60" rx="12" fill="#FFFFFF" />
         <circle cx="54" cy="38" r="14" fill="#F3F4F6" />
         <path d="M48 34h12v7H48zM46 43h16" stroke="#111827" strokeWidth="1.8" strokeLinecap="round" fill="none" />
-        <text x="80" y="34" fill="#111827" fontSize="14" fontWeight="700" fontFamily="var(--sans)">你的设备</text>
-        <text x="80" y="52" fill="#6B7280" fontSize="12" fontFamily="var(--sans)">浏览器 / 手机 / VPS / upy</text>
+        <text x="80" y="34" fill="#111827" fontSize="14" fontWeight="700" fontFamily="var(--sans)">VPS / 终端</text>
+        <text x="80" y="52" fill="#6B7280" fontSize="12" fontFamily="var(--sans)">upy / curl / 浏览器</text>
 
         <text x="170" y="94" textAnchor="middle" fill="#C2410C" fontSize="11.5" fontWeight="600" fontFamily="var(--sans)">就近接入</text>
 

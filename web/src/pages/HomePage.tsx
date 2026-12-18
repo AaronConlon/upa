@@ -15,11 +15,11 @@ export function HomePage() {
       <section className="hero" id="downloader">
         <div className="container">
           <h1>
-            借力 Cloudflare 边缘网络，
-            <span className="shimmer-text">极速下载</span> GitHub Release
+            解决 VPS 拉取 GitHub Release 慢与断流，
+            <span className="shimmer-text">边缘极速直达</span>
           </h1>
           <p className="lead">
-            粘贴公开 Release 链接，全球边缘节点接力直存本地硬盘。
+            专为服务器部署与 <code>upy</code> 打造的边缘加速代理，彻底告别私有仓库繁琐鉴权；绝不记录你的 PAT 与下载记录，也支持浏览器直接流式下载。
           </p>
 
           <DownloaderCard onStreamingChange={setIsStreaming} />
@@ -30,16 +30,16 @@ export function HomePage() {
       <section id="compare" data-reveal="">
         <div className="container">
           <div className="section-head">
-            <h2>直观对比：告别跨洋龟速与中断</h2>
+            <h2>直观对比：VPS 拉取不再龟速断流</h2>
             <p className="section-desc">
-              不用配置代理软件、不用忍受浏览器下载卡死，打开网页就能把大文件稳稳存到本地。
+              无需在服务器上折腾复杂代理，也无需手写多步脚本查私有仓库 Asset ID，一条链接即可稳态拉取。
             </p>
           </div>
 
           <div className="compare-grid">
             <article className="compare-card">
               <div className="compare-top">
-                <h3 className="compare-title">传统直连 GitHub</h3>
+                <h3 className="compare-title">VPS 直连 GitHub</h3>
                 <span className="compare-tag">直连源站</span>
               </div>
 
@@ -53,11 +53,11 @@ export function HomePage() {
               >
                 <rect x="2" y="12" width="96" height="40" rx="10" fill="#FFFFFF" />
                 <text x="50" y="37" textAnchor="middle" fill="#111827" fontSize="13" fontWeight="600" fontFamily="var(--sans)">
-                  你的电脑
+                  VPS / 终端
                 </text>
                 <path d="M104 32 H314" stroke="#DC2626" strokeWidth="2.2" strokeDasharray="6 6" />
                 <text x="210" y="24" textAnchor="middle" fill="#B91C1C" fontSize="12" fontWeight="600" fontFamily="var(--sans)">
-                  绕路拥堵
+                  跨洋拥堵
                 </text>
                 <rect x="322" y="12" width="96" height="40" rx="10" fill="#FFFFFF" />
                 <text x="370" y="37" textAnchor="middle" fill="#111827" fontSize="13" fontWeight="600" fontFamily="var(--sans)">
@@ -67,8 +67,8 @@ export function HomePage() {
 
               <div className="speed-row">
                 <div className="speed-meta">
-                  <span>常见直连体验</span>
-                  <span style={{ color: '#B91C1C' }}>波动大 · 易失败</span>
+                  <span>部分地区 VPS 直连</span>
+                  <span style={{ color: '#B91C1C' }}>波动大 · 易断流</span>
                 </div>
                 <div className="speed-bar">
                   <div className="speed-fill-slow" />
@@ -78,22 +78,22 @@ export function HomePage() {
               <ul className="compare-points">
                 <li>
                   <span className="icon-bad" aria-hidden="true">✕</span>
-                  下载速度常跌至几十 KB/s，大包动辄超时失败
+                  部分地区 VPS 拉取发布包跌至几十 KB/s，部署动辄超时中断
                 </li>
                 <li>
                   <span className="icon-bad" aria-hidden="true">✕</span>
-                  私有仓库拉取步骤繁琐，需要自己查 Asset ID
+                  私有仓库下载极繁琐：先查 Release、再拿 Asset ID、还要拦截 302 剥离鉴权
                 </li>
                 <li>
                   <span className="icon-bad" aria-hidden="true">✕</span>
-                  公共镜像站不稳定，还担心 Token 安全泄露
+                  第三方公共加速站不稳定，更不敢把私有仓库 PAT 交给不透明服务
                 </li>
               </ul>
             </article>
 
             <article className="compare-card is-upa">
               <div className="compare-top">
-                <h3 className="compare-title">使用 upa 边缘加速</h3>
+                <h3 className="compare-title">通过 upa 边缘加速</h3>
                 <span className="compare-tag">Cloudflare 接力</span>
               </div>
 
@@ -107,7 +107,7 @@ export function HomePage() {
               >
                 <rect x="2" y="12" width="88" height="40" rx="10" fill="#FFFFFF" />
                 <text x="46" y="37" textAnchor="middle" fill="#111827" fontSize="13" fontWeight="600" fontFamily="var(--sans)">
-                  你的电脑
+                  VPS / 终端
                 </text>
                 <path d="M94 32 H152" stroke="#D95300" strokeWidth="2.8" />
                 <rect x="156" y="10" width="108" height="44" rx="12" fill="#D95300" />
@@ -124,7 +124,7 @@ export function HomePage() {
               <div className="speed-row">
                 <div className="speed-meta">
                   <span>就近边缘接力</span>
-                  <span style={{ color: '#C2410C' }}>高速稳定 · 零内存落盘</span>
+                  <span style={{ color: '#C2410C' }}>稳态高速 · 支持断点续传</span>
                 </div>
                 <div className="speed-bar">
                   <div className="speed-fill-fast" />
@@ -134,15 +134,15 @@ export function HomePage() {
               <ul className="compare-points">
                 <li>
                   <span className="icon-good" aria-hidden="true">✓</span>
-                  网页粘贴即下，边下边写硬盘，大文件不卡浏览器
+                  VPS 与 <code>upy</code> 一行配置全面提速，自动就近接入全球边缘节点
                 </li>
                 <li>
                   <span className="icon-good" aria-hidden="true">✓</span>
-                  私有仓库一行命令直达，免查 ID，支持断点续传
+                  私有仓库按 Tag + 文件名直接拉取，自动处理 302 跳转与 S3 鉴权剥离
                 </li>
                 <li>
                   <span className="icon-good" aria-hidden="true">✓</span>
-                  开源透明不存文件不留日志，随时 1 分钟自部署
+                  绝不记录你的 PAT 与任何下载记录，代码全开源，1 分钟即可自部署
                 </li>
               </ul>
             </article>
@@ -156,14 +156,13 @@ export function HomePage() {
             <article className="feature-card" data-reveal="">
               <div className="feature-icon" aria-hidden="true">
                 <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="#C2410C" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round">
-                  <path d="M12 3v12" />
-                  <path d="m7 10 5 5 5-5" />
-                  <path d="M5 20h14" />
+                  <polyline points="4 17 10 11 4 5" />
+                  <line x1="12" y1="19" x2="20" y2="19" />
                 </svg>
               </div>
-              <h3>打开即用，直接存硬盘</h3>
+              <h3>专为 VPS 与 upy 提速</h3>
               <p>
-                无需安装任何插件或客户端。桌面端 Chrome / Edge 直接流式写入本地文件，不占内存；Safari 与手机自动走原生下载。
+                解决部分地区服务器拉取 GitHub 发布包慢与断流问题，与 <code>upy</code> 协作只需一行配置即可加速全量部署。
               </p>
             </article>
 
@@ -174,22 +173,23 @@ export function HomePage() {
                   <path d="M7 11V7a5 5 0 0 1 10 0v4" />
                 </svg>
               </div>
-              <h3>不存文件，不留任何记录</h3>
+              <h3>私有仓库极简拉取，绝不留痕</h3>
               <p>
-                纯内存转发不落盘，默认关闭日志记录；私有仓库凭证仅在单次请求中临时透传，用完即焚。
+                省去查 Asset ID 与处理 S3 跳转的繁琐步骤；PAT 仅在单次请求内存中临时透传，绝不记录你的 PAT 与下载记录。
               </p>
             </article>
 
             <article className="feature-card" data-reveal="" data-reveal-delay="2">
               <div className="feature-icon" aria-hidden="true">
                 <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="#C2410C" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round">
-                  <polyline points="4 17 10 11 4 5" />
-                  <line x1="12" y1="19" x2="20" y2="19" />
+                  <path d="M12 3v12" />
+                  <path d="m7 10 5 5 5-5" />
+                  <path d="M5 20h14" />
                 </svg>
               </div>
-              <h3>终端、VPS 与 upy 无缝配合</h3>
+              <h3>兼顾本地浏览器流式直下</h3>
               <p>
-                不仅能在浏览器里下，服务器部署脚本、Dockerfile 与 <code>upy</code> 只需改一行配置，即可给公开与私有 Release 全面提速。
+                临时在电脑上拉取公开 Release 时无需开终端，粘贴链接即可流式直写本地硬盘，不占网页内存。
               </p>
             </article>
           </div>
