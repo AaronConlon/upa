@@ -262,6 +262,21 @@ const SHARED_CSS = `
   .footer-links { display: flex; gap: 18px; flex-wrap: wrap; }
   .footer-links a { color: var(--ink-secondary); text-decoration: none; padding: 4px 0; }
   .footer-links a:hover { color: var(--cf-orange-deep); text-decoration: underline; }
+
+  @media (max-width: 640px) {
+    .container { padding: 0 16px; }
+    .nav-bar { min-height: 58px; gap: 8px; }
+    .brand { font-size: 18px; gap: 8px; flex-shrink: 0; }
+    .brand img { width: 26px; height: 26px; }
+    .brand-tag { display: none; }
+    nav { gap: 2px; flex-wrap: nowrap; }
+    nav a { font-size: 13px; padding: 6px 8px; white-space: nowrap; }
+    nav a.nav-hide-sm { display: none; }
+    nav a.nav-cta { margin-left: 4px; padding: 7px 11px; font-size: 13px; }
+    footer { padding: 24px 0; font-size: 13px; }
+    .footer-inner { flex-direction: column; align-items: flex-start; gap: 12px; }
+    .footer-links { gap: 10px 16px; }
+  }
 `;
 
 function renderHeader(active: 'home' | 'docs'): string {
@@ -273,8 +288,8 @@ function renderHeader(active: 'home' | 'docs'): string {
         <span class="brand-tag">Cloudflare Edge</span>
       </a>
       <nav aria-label="主导航">
-        <a href="/"${active === 'home' ? ' aria-current="page"' : ''}>首页</a>
-        <a href="/docs"${active === 'docs' ? ' aria-current="page"' : ''}>技术原理与文档</a>
+        <a class="nav-hide-sm" href="/"${active === 'home' ? ' aria-current="page"' : ''}>首页</a>
+        <a href="/docs"${active === 'docs' ? ' aria-current="page"' : ''}>技术文档</a>
         <a href="${REPO_URL}" target="_blank" rel="noopener noreferrer">GitHub</a>
         <a class="nav-cta" href="${DEPLOY_URL}" target="_blank" rel="noopener noreferrer">一键部署</a>
       </nav>
@@ -623,6 +638,9 @@ export function renderHomeHtml(origin: string = SITE_ORIGIN): string {
       overflow: hidden;
     }
 
+    .edge-svg-mobile { display: none; }
+    .edge-svg-desktop { display: block; }
+
     /* Sections */
     section { padding: 40px 0; }
 
@@ -727,13 +745,13 @@ export function renderHomeHtml(origin: string = SITE_ORIGIN): string {
       padding: 0;
       list-style: none;
       display: grid;
-      gap: 9px;
+      gap: 10px;
       font-size: 14px;
       color: var(--ink-secondary);
     }
-    .compare-points li { display: flex; align-items: center; gap: 8px; }
-    .icon-bad { color: #B91C1C; font-weight: 800; }
-    .icon-good { color: var(--cf-orange-deep); font-weight: 800; }
+    .compare-points li { display: flex; align-items: flex-start; gap: 8px; line-height: 1.55; }
+    .icon-bad { color: #B91C1C; font-weight: 800; flex-shrink: 0; line-height: 1.55; }
+    .icon-good { color: var(--cf-orange-deep); font-weight: 800; flex-shrink: 0; line-height: 1.55; }
 
     /* 3 Product Cards */
     .feature-grid {
@@ -844,11 +862,70 @@ export function renderHomeHtml(origin: string = SITE_ORIGIN): string {
       .compare-grid, .feature-grid, .docs-banner { grid-template-columns: 1fr; }
     }
 
-    @media (max-width: 600px) {
-      .hero { padding: 34px 0 22px; text-align: left; }
-      .download-card, .edge-hero-visual, .docs-banner { padding: 18px; }
-      .btn-cf { width: 100%; }
-      .section-head { text-align: left; }
+    @media (max-width: 640px) {
+      .hero { padding: 28px 0 16px; text-align: left; }
+      .eyebrow { font-size: 12px; padding: 5px 12px; margin-bottom: 14px; }
+      h1 { font-size: 28px; line-height: 1.22; margin-bottom: 10px; }
+      .lead { font-size: 15px; line-height: 1.6; margin-bottom: 20px; }
+
+      .download-card { padding: 18px 16px; border-radius: 16px; }
+      .card-top { flex-direction: column; align-items: flex-start; gap: 6px; margin-bottom: 12px; }
+      .url-input { min-height: 48px; padding: 10px 13px; font-size: 13px; border-radius: 10px; }
+      .btn-cf { width: 100%; min-height: 48px; font-size: 15px; border-radius: 10px; }
+      .card-actions { flex-direction: column; align-items: stretch; gap: 10px; margin-top: 12px; }
+      .preset-group { display: flex; align-items: center; gap: 6px; flex-wrap: wrap; }
+      .preset-group .btn-soft { min-height: 34px; padding: 0 11px; font-size: 12px; }
+      .tool-action-group {
+        display: grid;
+        grid-template-columns: repeat(3, minmax(0, 1fr));
+        gap: 8px;
+        width: 100%;
+      }
+      .tool-action-group .btn-soft {
+        width: 100%;
+        min-height: 38px;
+        padding: 0 6px;
+        font-size: 12px;
+      }
+
+      .edge-hero-visual { margin-top: 18px; padding: 18px 16px 16px; border-radius: 18px; }
+      .edge-visual-top { gap: 12px; margin-bottom: 14px; }
+      .edge-visual-title { font-size: 18px; line-height: 1.3; }
+      .edge-visual-sub { font-size: 13px; line-height: 1.55; }
+      .edge-stats {
+        display: grid;
+        grid-template-columns: repeat(3, minmax(0, 1fr));
+        gap: 8px;
+        width: 100%;
+      }
+      .stat-chip { padding: 9px 10px; border-radius: 10px; text-align: center; }
+      .stat-num { font-size: 14px; }
+      .stat-lbl { font-size: 11px; }
+      .edge-map-frame { padding: 12px 10px; border-radius: 14px; }
+      .edge-svg-desktop { display: none; }
+      .edge-svg-mobile { display: block; }
+
+      section { padding: 28px 0; }
+      .section-head { text-align: left; margin-bottom: 18px; }
+      h2 { font-size: 22px; }
+      .section-desc { font-size: 14px; }
+
+      .compare-grid, .feature-grid { gap: 14px; }
+      .compare-card, .feature-card { padding: 18px 16px; border-radius: 16px; gap: 14px; }
+      .compare-title { font-size: 16px; }
+      .diagram-box { padding: 10px 8px; }
+      .compare-points { font-size: 13.5px; }
+
+      .feature-icon { width: 40px; height: 40px; border-radius: 11px; margin-bottom: 12px; }
+      .feature-card h3 { font-size: 16px; }
+      .feature-card p { font-size: 13.5px; }
+
+      .docs-banner { padding: 20px 16px; border-radius: 18px; gap: 18px; }
+      .docs-banner h2 { font-size: 20px; }
+      .docs-banner p { font-size: 14px; margin-bottom: 14px; }
+      .banner-actions { display: grid; grid-template-columns: 1fr; gap: 10px; }
+      .btn-link-cf, .btn-link-light { width: 100%; min-height: 44px; }
+      .mini-code { padding: 14px; font-size: 12px; border-radius: 12px; }
     }
   </style>
 </head>
@@ -859,7 +936,7 @@ export function renderHomeHtml(origin: string = SITE_ORIGIN): string {
   <main id="main-content">
     <section class="hero" id="downloader">
       <div class="container">
-        <div class="eyebrow"><span class="pulse-dot" aria-hidden="true"></span>Cloudflare 330+ 全球边缘节点就近加速 · 零存储零记录</div>
+        <div class="eyebrow"><span class="pulse-dot" aria-hidden="true"></span>Cloudflare 330+ 边缘节点加速 · 零存储零记录</div>
         <h1>借力 Cloudflare 边缘网络，<span class="hl">极速下载</span> GitHub Release</h1>
         <p class="lead">
           粘贴任意公开 Release 链接，请求自动路由至离你最近的 Cloudflare 边缘节点接力传输，直接流式写入本地硬盘，告别龟速与断流。
@@ -888,15 +965,15 @@ export function renderHomeHtml(origin: string = SITE_ORIGIN): string {
             </div>
 
             <div class="card-actions">
-              <div class="chip-group">
+              <div class="chip-group preset-group">
                 <span class="chip-label">快捷体验：</span>
                 <button class="btn btn-soft" type="button" data-preset="https://github.com/AaronConlon/upy/releases/latest/download/SHA256SUMS">upy 校验文件</button>
                 <button class="btn btn-soft" type="button" data-preset="AaronConlon/upy/latest/SHA256SUMS">简写格式</button>
               </div>
-              <div class="chip-group">
+              <div class="chip-group tool-action-group">
                 <button id="native-dl-btn" class="btn btn-soft" type="button">浏览器直下</button>
-                <button id="copy-proxy-btn" class="btn btn-soft" type="button">复制加速链接</button>
-                <button id="copy-curl-btn" class="btn btn-soft" type="button">复制终端命令</button>
+                <button id="copy-proxy-btn" class="btn btn-soft" type="button">复制链接</button>
+                <button id="copy-curl-btn" class="btn btn-soft" type="button">复制命令</button>
               </div>
             </div>
           </form>
@@ -937,7 +1014,7 @@ export function renderHomeHtml(origin: string = SITE_ORIGIN): string {
           </div>
 
           <div class="edge-map-frame">
-            <svg viewBox="0 0 980 320" width="100%" role="img" aria-label="全球边缘节点路由全景图：用户设备就近连接 Cloudflare 边缘节点，经高速骨干直连 GitHub 源站" xmlns="http://www.w3.org/2000/svg">
+            <svg class="edge-svg-desktop" viewBox="0 0 980 320" width="100%" role="img" aria-label="全球边缘节点路由全景图：用户设备就近连接 Cloudflare 边缘节点，经高速骨干直连 GitHub 源站" xmlns="http://www.w3.org/2000/svg">
               <defs>
                 <radialGradient id="edgeGlow" cx="50%" cy="50%" r="50%">
                   <stop offset="0%" stop-color="#F38020" stop-opacity="0.32"/>
@@ -1048,6 +1125,55 @@ export function renderHomeHtml(origin: string = SITE_ORIGIN): string {
               <text x="490" y="294" text-anchor="middle" fill="#68625C" font-size="12" font-family="system-ui">
                 数据全程在边缘节点内存中流式转发，无需等待中转下载，首字节到达即开始写入你的硬盘
               </text>
+            </svg>
+
+            <!-- Dedicated Crisp Vertical Edge Flow Graphic for Mobile -->
+            <svg class="edge-svg-mobile" viewBox="0 0 340 318" width="100%" role="img" aria-label="移动端 Cloudflare 边缘节点接力路由图" xmlns="http://www.w3.org/2000/svg">
+              <defs>
+                <linearGradient id="mCardGrad" x1="0%" y1="0%" x2="100%" y2="100%">
+                  <stop offset="0%" stop-color="#FF9436"/>
+                  <stop offset="100%" stop-color="#D95300"/>
+                </linearGradient>
+                <radialGradient id="mGlow" cx="50%" cy="50%" r="50%">
+                  <stop offset="0%" stop-color="#F38020" stop-opacity="0.24"/>
+                  <stop offset="100%" stop-color="#F38020" stop-opacity="0"/>
+                </radialGradient>
+              </defs>
+
+              <circle cx="170" cy="158" r="96" fill="url(#mGlow)"/>
+
+              <!-- Vertical Connectors -->
+              <line x1="170" y1="68" x2="170" y2="112" stroke="#F38020" stroke-width="3" stroke-linecap="round"/>
+              <line x1="170" y1="204" x2="170" y2="248" stroke="#F38020" stroke-width="3" stroke-linecap="round"/>
+
+              <!-- Node 1: User Device -->
+              <rect x="28" y="8" width="284" height="60" rx="14" fill="#FFFFFF" stroke="#FBD0A8" stroke-width="1.5"/>
+              <circle cx="58" cy="38" r="14" fill="#FFF3E6"/>
+              <path d="M52 34h12v7H52zM50 43h16" stroke="#B84200" stroke-width="1.8" stroke-linecap="round" fill="none"/>
+              <text x="84" y="34" fill="#1C1917" font-size="14" font-weight="800" font-family="system-ui">你的设备</text>
+              <text x="84" y="52" fill="#68625C" font-size="12" font-family="system-ui">浏览器 / 手机 / VPS / upy</text>
+
+              <!-- Pill 1 -->
+              <rect x="108" y="77" width="124" height="24" rx="12" fill="#FFF3E6" stroke="#FBD0A8"/>
+              <text x="170" y="93" text-anchor="middle" fill="#B84200" font-size="11" font-weight="700" font-family="system-ui">Anycast 就近接入</text>
+
+              <!-- Node 2: Cloudflare Edge Centerpiece -->
+              <rect x="18" y="112" width="304" height="92" rx="18" fill="url(#mCardGrad)"/>
+              <rect x="22" y="116" width="296" height="84" rx="14" fill="none" stroke="#FFFFFF" stroke-opacity="0.35" stroke-width="1.2"/>
+              <text x="170" y="138" text-anchor="middle" fill="#FFF3E6" font-size="11" font-weight="700" font-family="ui-monospace" letter-spacing="0.06em">CLOUDFLARE EDGE · 330+ POPS</text>
+              <text x="170" y="164" text-anchor="middle" fill="#FFFFFF" font-size="17" font-weight="800" font-family="system-ui">upa 就近边缘节点</text>
+              <text x="170" y="186" text-anchor="middle" fill="#FFF3E6" font-size="12" font-family="system-ui">Tokyo · Singapore · Frankfurt · San Jose</text>
+
+              <!-- Pill 2 -->
+              <rect x="108" y="213" width="124" height="24" rx="12" fill="#FFF3E6" stroke="#FBD0A8"/>
+              <text x="170" y="229" text-anchor="middle" fill="#B84200" font-size="11" font-weight="700" font-family="system-ui">高速骨干 · 流式回源</text>
+
+              <!-- Node 3: GitHub Origin -->
+              <rect x="28" y="248" width="284" height="60" rx="14" fill="#FFFFFF" stroke="#FBD0A8" stroke-width="1.5"/>
+              <circle cx="58" cy="278" r="14" fill="#FFF3E6"/>
+              <path d="M58 269v18M51 276l7-7 7 7" stroke="#B84200" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" fill="none"/>
+              <text x="84" y="274" fill="#1C1917" font-size="14" font-weight="800" font-family="system-ui">GitHub 源站 &amp; S3</text>
+              <text x="84" y="292" fill="#68625C" font-size="12" font-family="system-ui">零落盘透传 · 自动剥离鉴权</text>
             </svg>
           </div>
         </figure>
@@ -1342,14 +1468,14 @@ export function renderHomeHtml(origin: string = SITE_ORIGIN): string {
       copyProxyBtn.addEventListener('click', () => {
         const parsed = parseInputToProxy(input.value || DEMO_URL);
         if (!parsed.ok) { setStatus('error', parsed.error, '', 0); return; }
-        copyText(window.location.origin + parsed.proxyPath, copyProxyBtn, '复制加速链接');
+        copyText(window.location.origin + parsed.proxyPath, copyProxyBtn, '复制链接');
       });
 
       copyCurlBtn.addEventListener('click', () => {
         const parsed = parseInputToProxy(input.value || DEMO_URL);
         if (!parsed.ok) { setStatus('error', parsed.error, '', 0); return; }
         const cmd = 'curl -fL -o "' + parsed.filename + '" "' + window.location.origin + parsed.proxyPath + '"';
-        copyText(cmd, copyCurlBtn, '复制终端命令');
+        copyText(cmd, copyCurlBtn, '复制命令');
       });
 
       cancelBtn.addEventListener('click', () => {
