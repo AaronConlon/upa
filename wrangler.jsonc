@@ -3,6 +3,13 @@
   "name": "upa",
   "main": "src/index.ts",
   "compatibility_date": "2026-12-01",
+  "workers_dev": false,
+  "routes": [
+    {
+      "pattern": "upa.i5lin.top",
+      "custom_domain": true
+    }
+  ],
   "dev": {
     "port": 17664
   },
