@@ -1,11 +1,13 @@
 const SITE_ORIGIN = 'https://upa.i5lin.top';
 const REPO_URL = 'https://github.com/AaronConlon/upa';
+const UPY_REPO_URL = 'https://github.com/AaronConlon/upy';
 const DEPLOY_URL = `https://deploy.workers.cloudflare.com/?url=${REPO_URL}`;
 
 export const FAVICON_SVG = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" fill="none">
-  <rect width="64" height="64" rx="14" fill="#0f172a"/>
-  <path d="M18 39.5V22h7.5v16.5c0 3.6 2.3 5.8 6.5 5.8s6.5-2.2 6.5-5.8V22H46v17.5C46 47.4 40.4 52 32 52s-14-4.6-14-12.5Z" fill="#fafaf9"/>
-  <circle cx="48" cy="16" r="5" fill="#10b981"/>
+  <rect width="64" height="64" rx="14" fill="#121215"/>
+  <rect x="2" y="2" width="60" height="60" rx="12" stroke="#F38020" stroke-opacity="0.35" stroke-width="2"/>
+  <path d="M18 39.5V21h7.5v17.5c0 3.7 2.3 5.9 6.5 5.9s6.5-2.2 6.5-5.9V21H46v18.5C46 47.4 40.4 52 32 52s-14-4.6-14-12.5Z" fill="#FBF9F6"/>
+  <circle cx="48" cy="16" r="5.5" fill="#F38020"/>
 </svg>`;
 
 export const ROBOTS_TXT = `User-agent: *
@@ -27,26 +29,60 @@ export const SITEMAP_XML = `<?xml version="1.0" encoding="UTF-8"?>
 
 const STRUCTURED_DATA = JSON.stringify({
   '@context': 'https://schema.org',
-  '@type': 'WebApplication',
-  name: 'upa — GitHub Release 中转代理服务',
-  alternateName: 'upa',
-  url: `${SITE_ORIGIN}/`,
-  description:
-    '基于 Cloudflare Workers 构建的无状态、零留痕 GitHub Release 代理加速服务。支持公开仓库 200MB 内网页流式代理下载，以及私有仓库 CLI / upy 安全透传。',
-  applicationCategory: 'DeveloperApplication',
-  operatingSystem: 'Any',
-  offers: {
-    '@type': 'Offer',
-    price: '0',
-    priceCurrency: 'USD',
-  },
-  isAccessibleForFree: true,
-  codeRepository: REPO_URL,
-  license: `${REPO_URL}/blob/main/LICENSE`,
+  '@graph': [
+    {
+      '@type': 'WebApplication',
+      name: 'upa — 无状态 GitHub Release 边缘加速代理',
+      alternateName: 'upa',
+      url: `${SITE_ORIGIN}/`,
+      description:
+        '基于 Cloudflare Workers 构建的无状态、零留痕 GitHub Release 代理加速服务。支持公开仓库 200MB 内浏览器内存流式代理下载，以及私有仓库 CLI / upy / GitHub API 兼容透传。',
+      applicationCategory: 'DeveloperApplication',
+      operatingSystem: 'Any',
+      offers: {
+        '@type': 'Offer',
+        price: '0',
+        priceCurrency: 'USD',
+      },
+      isAccessibleForFree: true,
+      codeRepository: REPO_URL,
+      license: `${REPO_URL}/blob/main/LICENSE`,
+    },
+    {
+      '@type': 'FAQPage',
+      mainEntity: [
+        {
+          '@type': 'Question',
+          name: '为什么网页端代理下载限制在 200 MB 以内？超过 200 MB 怎么办？',
+          acceptedAnswer: {
+            '@type': 'Answer',
+            text: '网页端通过 fetch 与 ReadableStream 将文件流式读取到浏览器内存中，完成后组装 Blob 触发保存。为避免大文件耗尽标签页内存，在 Content-Length 预检与流式分块读取阶段均强制限制 200 MB。超过 200 MB 请使用一键复制的 curl 或 upy 命令在终端下载，支持断点续传。',
+          },
+        },
+        {
+          '@type': 'Question',
+          name: '私有仓库如何通过 upa 下载？',
+          acceptedAnswer: {
+            '@type': 'Answer',
+            text: '请使用 curl 或 upy，配合仅授予目标仓库 Contents Read-only 权限的 GitHub Fine-grained PAT，通过 Authorization: Bearer 请求头访问 /r/...、/asset/... 或 /repos/.../releases... 端点。',
+          },
+        },
+        {
+          '@type': 'Question',
+          name: 'upa 会记录我的 GitHub Token 或缓存文件吗？',
+          acceptedAnswer: {
+            '@type': 'Answer',
+            text: '不会。upa 零存储、零日志，不绑定 KV/D1/R2，关闭持久化日志，禁止通过 URL Query 传入 Token，且私有响应强制返回 Cache-Control: private, no-store。',
+          },
+        },
+      ],
+    },
+  ],
 });
 
 export function renderHomeHtml(origin: string = SITE_ORIGIN): string {
   const safeOrigin = origin.replace(/\/$/, '');
+  const displayHost = safeOrigin.replace(/^https?:\/\//, '');
   const canonicalUrl = `${SITE_ORIGIN}/`;
 
   return `<!DOCTYPE html>
@@ -54,42 +90,50 @@ export function renderHomeHtml(origin: string = SITE_ORIGIN): string {
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>upa — 无状态 GitHub Release 代理加速与在线流式下载</title>
-  <meta name="description" content="基于 Cloudflare Workers 的无状态、零留痕 GitHub Release 中转加速服务。支持输入公开 Release 地址在浏览器内存流式代理下载（200MB 以内），并原生兼容 upy 与私有仓库 CLI 鉴权透传。">
-  <meta name="keywords" content="GitHub Release 代理, GitHub Release 加速, Cloudflare Workers 代理, 私有仓库 Release 下载, upa, upy">
+  <title>upa — 无状态 GitHub Release 边缘加速代理与在线流式下载</title>
+  <meta name="description" content="基于 Cloudflare Workers 的无状态、零留痕 GitHub Release 边缘代理加速服务。支持输入公开 Release 地址在浏览器内存流式代理下载（200MB 以内），并提供完整 CLI、GitHub Release API 与 upy 集成文档。">
+  <meta name="keywords" content="GitHub Release 代理, GitHub Release 加速, Cloudflare Workers, 私有仓库 Release 下载, upa, upy">
   <meta name="robots" content="index, follow, max-snippet:-1, max-image-preview:large">
-  <meta name="theme-color" content="#0f172a">
+  <meta name="theme-color" content="#121215">
   <link rel="canonical" href="${canonicalUrl}">
   <link rel="icon" type="image/svg+xml" href="/favicon.svg">
   <meta property="og:type" content="website">
   <meta property="og:site_name" content="upa">
   <meta property="og:locale" content="zh_CN">
   <meta property="og:url" content="${canonicalUrl}">
-  <meta property="og:title" content="upa — 无状态 GitHub Release 代理加速与在线流式下载">
-  <meta property="og:description" content="零存储、零日志的 GitHub Release 边缘加速代理。支持网页端 200MB 以内流式代理下载，兼容 upy 与私有仓库 Header 鉴权。">
+  <meta property="og:title" content="upa — 无状态 GitHub Release 边缘加速代理与在线流式下载">
+  <meta property="og:description" content="零存储、零日志的 Cloudflare Workers GitHub Release 加速代理。支持网页 200MB 内存流式下载，原生兼容 curl、upy 与私有仓库 Header 鉴权。">
   <meta name="twitter:card" content="summary">
-  <meta name="twitter:title" content="upa — 无状态 GitHub Release 代理加速与在线流式下载">
+  <meta name="twitter:title" content="upa — 无状态 GitHub Release 边缘加速代理与在线流式下载">
   <meta name="twitter:description" content="基于 Cloudflare Workers 的零留痕 GitHub Release 代理加速，支持公开仓库在线流式下载与私有仓库 CLI 透传。">
   <script type="application/ld+json">${STRUCTURED_DATA}</script>
   <style>
     :root {
-      --bg: #fafaf9;
-      --surface: #ffffff;
-      --surface-subtle: #f5f5f4;
-      --ink: #0f172a;
-      --ink-secondary: #475569;
-      --ink-muted: #57534e;
-      --border: #e7e5e4;
-      --border-strong: #d6d3d1;
-      --accent: #0f172a;
-      --accent-hover: #1e293b;
-      --emerald: #047857;
-      --emerald-bg: #ecfdf5;
-      --emerald-border: #a7f3d0;
-      --danger: #b91c1c;
-      --danger-bg: #fef2f2;
-      --danger-border: #fecaca;
-      --radius: 12px;
+      --cf-orange: #F38020;
+      --cf-orange-bright: #FF9436;
+      --cf-orange-deep: #B54400;
+      --cf-orange-soft: #FFF4EB;
+      --cf-orange-border: #FCD5B5;
+
+      --canvas: #FBF9F6;
+      --surface: #FFFFFF;
+      --surface-warm: #F5F1EB;
+      --ink: #121215;
+      --ink-secondary: #4A4A55;
+      --ink-muted: #5E5E6A;
+      --border: #E6E0D8;
+      --border-strong: #D3CBC0;
+
+      --dark: #121215;
+      --dark-elevated: #1A1A1F;
+      --dark-border: #2B2B33;
+      --dark-ink: #F4F4F6;
+      --dark-muted: #A1A1AA;
+      --dark-orange: #FF9A44;
+      --dark-green: #34D399;
+      --dark-danger: #FCA5A5;
+
+      --radius: 14px;
       --radius-sm: 8px;
       --mono: ui-monospace, SFMono-Regular, "SF Mono", Menlo, Monaco, Consolas, monospace;
       --sans: system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "PingFang SC", "Hiragino Sans GB", "Microsoft YaHei", sans-serif;
@@ -108,16 +152,20 @@ export function renderHomeHtml(origin: string = SITE_ORIGIN): string {
       font-size: 16px;
       line-height: 1.65;
       color: var(--ink);
-      background-color: var(--bg);
-      background-image: radial-gradient(#d6d3d1 0.85px, transparent 0.85px);
-      background-size: 24px 24px;
+      background-color: var(--canvas);
+      background-image:
+        radial-gradient(ellipse 75% 420px at 50% -80px, rgba(243, 128, 32, 0.14), transparent 72%),
+        linear-gradient(to right, rgba(18, 18, 21, 0.035) 1px, transparent 1px),
+        linear-gradient(to bottom, rgba(18, 18, 21, 0.035) 1px, transparent 1px);
+      background-size: 100% 100%, 40px 40px, 40px 40px;
+      background-repeat: no-repeat, repeat, repeat;
     }
 
     .skip-link {
       position: absolute;
       left: -9999px;
       top: 0;
-      background: var(--ink);
+      background: var(--dark);
       color: #fff;
       padding: 10px 16px;
       z-index: 100;
@@ -128,18 +176,18 @@ export function renderHomeHtml(origin: string = SITE_ORIGIN): string {
 
     .container {
       width: 100%;
-      max-width: 1000px;
+      max-width: 1080px;
       margin: 0 auto;
-      padding: 0 20px;
+      padding: 0 22px;
     }
 
     /* Header */
     header {
       position: sticky;
       top: 0;
-      z-index: 20;
-      background: rgba(250, 250, 249, 0.88);
-      backdrop-filter: blur(10px);
+      z-index: 30;
+      background: rgba(251, 249, 246, 0.86);
+      backdrop-filter: blur(12px);
       border-bottom: 1px solid var(--border);
     }
 
@@ -157,18 +205,20 @@ export function renderHomeHtml(origin: string = SITE_ORIGIN): string {
       gap: 10px;
       text-decoration: none;
       color: var(--ink);
-      font-weight: 700;
-      font-size: 18px;
-      letter-spacing: -0.02em;
+      font-weight: 800;
+      font-size: 19px;
+      letter-spacing: -0.03em;
     }
 
-    .brand-badge {
+    .brand-tag {
       font-family: var(--mono);
-      font-size: 12px;
-      font-weight: 600;
-      color: var(--emerald);
-      background: var(--emerald-bg);
-      border: 1px solid var(--emerald-border);
+      font-size: 11px;
+      font-weight: 700;
+      letter-spacing: 0.04em;
+      text-transform: uppercase;
+      color: var(--cf-orange-deep);
+      background: var(--cf-orange-soft);
+      border: 1px solid var(--cf-orange-border);
       padding: 2px 8px;
       border-radius: 999px;
     }
@@ -192,13 +242,30 @@ export function renderHomeHtml(origin: string = SITE_ORIGIN): string {
 
     nav a:hover, nav a:focus-visible {
       color: var(--ink);
-      background: var(--surface-subtle);
+      background: var(--surface-warm);
       outline: none;
+    }
+
+    nav a.nav-cta {
+      margin-left: 6px;
+      background: var(--dark);
+      color: #FFFFFF;
+      font-weight: 600;
+      padding: 8px 14px;
+    }
+    nav a.nav-cta:hover, nav a.nav-cta:focus-visible {
+      background: #27272E;
+      color: #FFFFFF;
     }
 
     /* Hero */
     .hero {
-      padding: 56px 0 36px;
+      padding: 52px 0 40px;
+    }
+
+    .hero-header {
+      max-width: 780px;
+      margin-bottom: 28px;
     }
 
     .eyebrow {
@@ -206,70 +273,116 @@ export function renderHomeHtml(origin: string = SITE_ORIGIN): string {
       align-items: center;
       gap: 8px;
       font-family: var(--mono);
-      font-size: 13px;
-      color: var(--emerald);
-      background: var(--emerald-bg);
-      border: 1px solid var(--emerald-border);
+      font-size: 12px;
+      font-weight: 600;
+      color: var(--cf-orange-deep);
+      background: var(--cf-orange-soft);
+      border: 1px solid var(--cf-orange-border);
       padding: 4px 12px;
       border-radius: 999px;
       margin-bottom: 18px;
     }
 
-    .dot {
+    .pulse-dot {
       width: 8px;
       height: 8px;
       border-radius: 50%;
-      background: var(--emerald);
-      display: inline-block;
+      background: var(--cf-orange);
+      box-shadow: 0 0 0 3px rgba(243, 128, 32, 0.25);
     }
 
     h1 {
       margin: 0 0 14px;
-      font-size: clamp(28px, 4.5vw, 44px);
-      line-height: 1.15;
-      letter-spacing: -0.03em;
+      font-size: clamp(32px, 5vw, 50px);
+      line-height: 1.1;
+      letter-spacing: -0.035em;
       font-weight: 800;
-    }
-
-    .lead {
-      margin: 0 0 28px;
-      max-width: 680px;
-      color: var(--ink-secondary);
-      font-size: 17px;
-    }
-
-    /* Tool Card */
-    .tool-card {
-      background: var(--surface);
-      border: 1px solid var(--border);
-      border-radius: var(--radius);
-      padding: 24px;
-      box-shadow: 0 1px 2px rgba(15, 23, 42, 0.04), 0 12px 32px -12px rgba(15, 23, 42, 0.08);
-    }
-
-    .field-header {
-      display: flex;
-      align-items: baseline;
-      justify-content: space-between;
-      flex-wrap: wrap;
-      gap: 8px;
-      margin-bottom: 10px;
-    }
-
-    .field-label {
-      font-size: 14px;
-      font-weight: 600;
       color: var(--ink);
     }
 
-    .limit-badge {
+    .hl-orange {
+      color: var(--cf-orange-deep);
+      text-decoration: underline;
+      text-decoration-color: rgba(243, 128, 32, 0.45);
+      text-decoration-thickness: 4px;
+      text-underline-offset: 6px;
+    }
+
+    .lead {
+      margin: 0;
+      font-size: 17px;
+      line-height: 1.65;
+      color: var(--ink-secondary);
+      max-width: 680px;
+    }
+
+    /* Dark Carbon Workbench */
+    .workbench {
+      background: var(--dark);
+      color: var(--dark-ink);
+      border: 1px solid var(--dark-border);
+      border-radius: 16px;
+      overflow: hidden;
+      box-shadow:
+        0 20px 50px -20px rgba(18, 18, 21, 0.35),
+        0 0 0 1px rgba(243, 128, 32, 0.14);
+    }
+
+    .workbench-bar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      flex-wrap: wrap;
+      padding: 12px 20px;
+      background: var(--dark-elevated);
+      border-bottom: 1px solid var(--dark-border);
+    }
+
+    .wb-title {
+      display: inline-flex;
+      align-items: center;
+      gap: 10px;
       font-family: var(--mono);
       font-size: 12px;
-      color: var(--ink-muted);
-      background: var(--surface-subtle);
-      border: 1px solid var(--border);
-      padding: 2px 8px;
-      border-radius: 6px;
+      font-weight: 600;
+      letter-spacing: 0.04em;
+      color: var(--dark-ink);
+    }
+
+    .wb-lights {
+      display: inline-flex;
+      gap: 6px;
+    }
+
+    .wb-lights span {
+      width: 10px;
+      height: 10px;
+      border-radius: 50%;
+      background: #33333D;
+    }
+    .wb-lights span:first-child { background: var(--cf-orange); }
+
+    .wb-limit {
+      font-family: var(--mono);
+      font-size: 12px;
+      color: var(--dark-orange);
+      background: rgba(243, 128, 32, 0.12);
+      border: 1px solid rgba(243, 128, 32, 0.32);
+      padding: 3px 10px;
+      border-radius: 999px;
+    }
+
+    .workbench-body {
+      padding: 24px 22px 22px;
+    }
+
+    .wb-label {
+      display: block;
+      font-size: 14px;
+      font-weight: 600;
+      color: var(--dark-ink);
+      margin-bottom: 10px;
     }
 
     .input-row {
@@ -279,23 +392,24 @@ export function renderHomeHtml(origin: string = SITE_ORIGIN): string {
     }
 
     .url-input {
-      flex: 1 1 320px;
-      min-height: 48px;
-      padding: 12px 14px;
+      flex: 1 1 360px;
+      min-height: 50px;
+      padding: 12px 16px;
       font-family: var(--mono);
       font-size: 14px;
-      color: var(--ink);
-      background: var(--bg);
-      border: 1px solid var(--border-strong);
-      border-radius: var(--radius-sm);
+      color: #FFFFFF;
+      background: #0B0B0E;
+      border: 1px solid #32323D;
+      border-radius: 10px;
       transition: border-color 0.15s ease, box-shadow 0.15s ease;
     }
 
+    .url-input::placeholder { color: #71717A; }
+
     .url-input:focus {
       outline: none;
-      border-color: var(--ink);
-      background: var(--surface);
-      box-shadow: 0 0 0 3px rgba(15, 23, 42, 0.1);
+      border-color: var(--cf-orange);
+      box-shadow: 0 0 0 3px rgba(243, 128, 32, 0.22);
     }
 
     .btn {
@@ -303,12 +417,12 @@ export function renderHomeHtml(origin: string = SITE_ORIGIN): string {
       align-items: center;
       justify-content: center;
       gap: 8px;
-      min-height: 48px;
-      padding: 0 20px;
+      min-height: 50px;
+      padding: 0 22px;
       font-family: var(--sans);
       font-size: 14px;
-      font-weight: 600;
-      border-radius: var(--radius-sm);
+      font-weight: 700;
+      border-radius: 10px;
       border: 1px solid transparent;
       cursor: pointer;
       transition: background 0.15s ease, border-color 0.15s ease, transform 0.08s ease;
@@ -318,71 +432,93 @@ export function renderHomeHtml(origin: string = SITE_ORIGIN): string {
     .btn:active { transform: translateY(1px); }
     .btn:disabled { opacity: 0.55; cursor: not-allowed; }
 
-    .btn-primary {
-      background: var(--accent);
-      color: #ffffff;
+    /* High contrast WCAG AAA: #121215 on #F38020 = 7.6:1 */
+    .btn-cf {
+      background: var(--cf-orange);
+      color: #121215;
     }
-    .btn-primary:hover:not(:disabled) { background: var(--accent-hover); }
+    .btn-cf:hover:not(:disabled) {
+      background: var(--cf-orange-bright);
+    }
 
-    .btn-secondary {
-      background: var(--surface);
-      color: var(--ink);
-      border-color: var(--border-strong);
-      min-height: 40px;
-      padding: 0 14px;
+    .btn-ghost-dark {
+      min-height: 38px;
+      padding: 0 12px;
       font-size: 13px;
+      font-weight: 500;
+      color: var(--dark-ink);
+      background: var(--dark-elevated);
+      border-color: var(--dark-border);
+      border-radius: 8px;
     }
-    .btn-secondary:hover:not(:disabled) { background: var(--surface-subtle); }
+    .btn-ghost-dark:hover:not(:disabled) {
+      border-color: rgba(243, 128, 32, 0.55);
+      background: #23232B;
+    }
 
-    .btn-danger {
-      background: var(--danger-bg);
-      color: var(--danger);
-      border-color: var(--danger-border);
-      min-height: 40px;
-      padding: 0 14px;
+    .btn-cancel-dark {
+      min-height: 36px;
+      padding: 0 12px;
       font-size: 13px;
+      font-weight: 600;
+      color: var(--dark-danger);
+      background: rgba(239, 68, 68, 0.12);
+      border-color: rgba(239, 68, 68, 0.35);
+      border-radius: 8px;
     }
 
-    .helper-row {
+    .route-preview {
+      margin-top: 12px;
+      padding: 9px 12px;
+      border-radius: 8px;
+      background: rgba(255, 255, 255, 0.03);
+      border: 1px dashed #2E2E38;
+      font-family: var(--mono);
+      font-size: 12px;
+      color: var(--dark-muted);
+      overflow-x: auto;
+      white-space: nowrap;
+    }
+
+    .route-preview strong {
+      color: var(--dark-orange);
+      font-weight: 600;
+    }
+
+    .wb-actions {
       display: flex;
       align-items: center;
       justify-content: space-between;
       flex-wrap: wrap;
       gap: 10px;
-      margin-top: 12px;
+      margin-top: 14px;
     }
 
-    .quick-actions {
+    .chip-group {
       display: flex;
       align-items: center;
       gap: 8px;
       flex-wrap: wrap;
     }
 
-    .hint-text {
-      font-size: 13px;
-      color: var(--ink-muted);
+    .chip-label {
+      font-size: 12px;
+      color: var(--dark-muted);
     }
 
-    /* Progress & Telemetry Panel */
+    /* Streaming Status Panel */
     .status-panel {
       margin-top: 16px;
       padding: 16px;
-      border-radius: var(--radius-sm);
-      background: var(--surface-subtle);
-      border: 1px solid var(--border);
+      border-radius: 10px;
+      background: #0C0C0F;
+      border: 1px solid var(--dark-border);
       display: none;
     }
 
     .status-panel.is-visible { display: block; }
-    .status-panel.is-error {
-      background: var(--danger-bg);
-      border-color: var(--danger-border);
-    }
-    .status-panel.is-success {
-      background: var(--emerald-bg);
-      border-color: var(--emerald-border);
-    }
+    .status-panel.is-error { border-color: rgba(239, 68, 68, 0.55); }
+    .status-panel.is-success { border-color: rgba(52, 211, 153, 0.5); }
 
     .status-top {
       display: flex;
@@ -396,14 +532,18 @@ export function renderHomeHtml(origin: string = SITE_ORIGIN): string {
     .status-title {
       font-size: 14px;
       font-weight: 600;
+      color: #FFFFFF;
       word-break: break-all;
     }
+
+    .status-panel.is-error .status-title { color: var(--dark-danger); }
+    .status-panel.is-success .status-title { color: var(--dark-green); }
 
     .progress-track {
       width: 100%;
       height: 8px;
       border-radius: 999px;
-      background: rgba(15, 23, 42, 0.1);
+      background: #23232C;
       overflow: hidden;
       margin-bottom: 10px;
     }
@@ -411,116 +551,343 @@ export function renderHomeHtml(origin: string = SITE_ORIGIN): string {
     .progress-fill {
       height: 100%;
       width: 0%;
-      background: var(--emerald);
+      background: linear-gradient(90deg, #F38020 0%, #FFB067 100%);
       border-radius: 999px;
       transition: width 0.12s linear;
     }
 
+    .status-panel.is-success .progress-fill {
+      background: var(--dark-green);
+    }
+
     .telemetry {
-      display: flex;
-      flex-wrap: wrap;
-      gap: 16px;
       font-family: var(--mono);
       font-size: 12px;
+      color: var(--dark-muted);
+    }
+
+    /* Pipeline Strip */
+    .pipeline {
+      display: grid;
+      grid-template-columns: repeat(4, minmax(0, 1fr));
+      gap: 1px;
+      margin-top: 20px;
+      background: var(--border);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      overflow: hidden;
+    }
+
+    .pipe-step {
+      background: var(--surface);
+      padding: 16px;
+    }
+
+    .pipe-num {
+      font-family: var(--mono);
+      font-size: 11px;
+      font-weight: 700;
+      color: var(--cf-orange-deep);
+      margin-bottom: 4px;
+    }
+
+    .pipe-name {
+      font-size: 14px;
+      font-weight: 700;
+      color: var(--ink);
+      margin-bottom: 4px;
+    }
+
+    .pipe-desc {
+      font-size: 13px;
       color: var(--ink-secondary);
+      margin: 0;
     }
 
     /* Sections */
     section {
-      padding: 36px 0;
+      padding: 44px 0;
+    }
+
+    .section-head {
+      margin-bottom: 24px;
+    }
+
+    .section-kicker {
+      font-family: var(--mono);
+      font-size: 12px;
+      font-weight: 700;
+      letter-spacing: 0.06em;
+      text-transform: uppercase;
+      color: var(--cf-orange-deep);
+      margin-bottom: 6px;
     }
 
     h2 {
       margin: 0 0 8px;
-      font-size: 24px;
-      line-height: 1.25;
-      letter-spacing: -0.02em;
-      font-weight: 700;
+      font-size: clamp(22px, 3vw, 30px);
+      line-height: 1.2;
+      letter-spacing: -0.025em;
+      font-weight: 800;
     }
 
     .section-desc {
-      margin: 0 0 22px;
+      margin: 0;
       color: var(--ink-secondary);
       font-size: 15px;
+      max-width: 700px;
     }
 
-    .grid-3 {
+    /* Bento 2x2 */
+    .bento-2 {
       display: grid;
-      grid-template-columns: repeat(auto-fit, minmax(260px, 1fr));
+      grid-template-columns: repeat(2, minmax(0, 1fr));
       gap: 16px;
     }
 
-    .card {
+    .bento-card {
       background: var(--surface);
       border: 1px solid var(--border);
       border-radius: var(--radius);
-      padding: 20px;
+      padding: 22px;
+      transition: border-color 0.15s ease;
+    }
+    .bento-card:hover { border-color: var(--cf-orange-border); }
+
+    .bento-idx {
+      display: inline-block;
+      font-family: var(--mono);
+      font-size: 12px;
+      font-weight: 700;
+      color: var(--cf-orange-deep);
+      background: var(--cf-orange-soft);
+      border: 1px solid var(--cf-orange-border);
+      padding: 2px 8px;
+      border-radius: 6px;
+      margin-bottom: 12px;
     }
 
-    .card h3 {
+    .bento-card h3 {
       margin: 0 0 8px;
-      font-size: 16px;
+      font-size: 17px;
       font-weight: 700;
     }
 
-    .card p {
+    .bento-card p {
       margin: 0;
       font-size: 14px;
       color: var(--ink-secondary);
     }
 
-    .grid-2 {
-      display: grid;
-      grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
-      gap: 16px;
-    }
-
-    .code-card {
-      background: var(--surface);
-      border: 1px solid var(--border);
-      border-radius: var(--radius);
+    /* Tabbed Docs */
+    .docs-shell {
+      background: var(--dark);
+      border: 1px solid var(--dark-border);
+      border-radius: 16px;
       overflow: hidden;
+      box-shadow: 0 14px 36px -18px rgba(18, 18, 21, 0.35);
     }
 
-    .code-head {
+    .tab-bar {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      overflow-x: auto;
+      padding: 12px 16px;
+      background: var(--dark-elevated);
+      border-bottom: 1px solid var(--dark-border);
+    }
+
+    .tab-btn {
+      font-family: var(--mono);
+      font-size: 13px;
+      font-weight: 600;
+      color: var(--dark-muted);
+      background: transparent;
+      border: 1px solid transparent;
+      border-radius: 8px;
+      padding: 8px 14px;
+      min-height: 38px;
+      cursor: pointer;
+      white-space: nowrap;
+      transition: all 0.15s ease;
+    }
+
+    .tab-btn:hover { color: #FFFFFF; background: rgba(255, 255, 255, 0.05); }
+
+    .tab-btn[aria-selected="true"] {
+      color: #121215;
+      background: var(--cf-orange);
+      border-color: var(--cf-orange);
+    }
+
+    .doc-panel {
+      display: none;
+      padding: 20px;
+    }
+    .doc-panel.is-active { display: block; }
+
+    .doc-panel-head {
       display: flex;
       align-items: center;
       justify-content: space-between;
-      gap: 8px;
-      padding: 12px 16px;
-      border-bottom: 1px solid var(--border);
-      background: var(--surface-subtle);
+      gap: 12px;
+      flex-wrap: wrap;
+      margin-bottom: 14px;
     }
 
-    .code-head h3 {
-      margin: 0;
+    .doc-panel-title {
       font-size: 14px;
       font-weight: 600;
+      color: var(--dark-ink);
     }
 
-    .copy-mini {
-      font-family: var(--mono);
-      font-size: 12px;
-      padding: 6px 10px;
-      min-height: 32px;
-      border-radius: 6px;
-      border: 1px solid var(--border-strong);
-      background: var(--surface);
-      color: var(--ink);
-      cursor: pointer;
+    .doc-panel-note {
+      font-size: 13px;
+      color: var(--dark-muted);
+      margin: 4px 0 0;
     }
-    .copy-mini:hover { background: var(--bg); }
 
-    pre {
+    .code-box {
       margin: 0;
-      padding: 16px;
+      padding: 18px;
+      border-radius: 10px;
+      background: #0B0B0E;
+      border: 1px solid #24242C;
       overflow-x: auto;
       font-family: var(--mono);
       font-size: 13px;
-      line-height: 1.55;
-      color: var(--ink);
-      background: var(--surface);
+      line-height: 1.65;
+      color: #E4E4E7;
     }
+
+    .tok-c { color: #8B8B99; }
+    .tok-k { color: #FF9A44; }
+    .tok-s { color: #34D399; }
+
+    /* Endpoint Reference Table */
+    .table-wrap {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      overflow-x: auto;
+    }
+
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 14px;
+      text-align: left;
+    }
+
+    th {
+      font-family: var(--mono);
+      font-size: 12px;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.04em;
+      color: var(--ink-muted);
+      background: var(--surface-warm);
+      padding: 12px 16px;
+      border-bottom: 1px solid var(--border);
+    }
+
+    td {
+      padding: 14px 16px;
+      border-bottom: 1px solid var(--border);
+      vertical-align: top;
+      color: var(--ink-secondary);
+    }
+
+    tr:last-child td { border-bottom: none; }
+
+    .method-pill {
+      display: inline-block;
+      white-space: nowrap;
+      font-family: var(--mono);
+      font-size: 11px;
+      font-weight: 700;
+      color: var(--cf-orange-deep);
+      background: var(--cf-orange-soft);
+      border: 1px solid var(--cf-orange-border);
+      padding: 2px 7px;
+      border-radius: 5px;
+    }
+
+    /* Security & Self-host 2-col */
+    .playbook-card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 24px;
+    }
+
+    .playbook-card h3 {
+      margin: 0 0 12px;
+      font-size: 18px;
+      font-weight: 700;
+    }
+
+    .checklist {
+      margin: 0;
+      padding: 0;
+      list-style: none;
+      display: grid;
+      gap: 10px;
+      font-size: 14px;
+      color: var(--ink-secondary);
+    }
+
+    .checklist li {
+      padding-left: 20px;
+      position: relative;
+    }
+
+    .checklist li::before {
+      content: "→";
+      position: absolute;
+      left: 0;
+      color: var(--cf-orange-deep);
+      font-weight: 700;
+    }
+
+    .deploy-actions {
+      display: flex;
+      gap: 10px;
+      flex-wrap: wrap;
+      margin-top: 16px;
+    }
+
+    .btn-link-cf {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      min-height: 44px;
+      padding: 0 18px;
+      border-radius: 10px;
+      font-size: 14px;
+      font-weight: 700;
+      text-decoration: none;
+      background: var(--cf-orange);
+      color: #121215;
+    }
+    .btn-link-cf:hover { background: var(--cf-orange-bright); }
+
+    .btn-link-outline {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      min-height: 44px;
+      padding: 0 18px;
+      border-radius: 10px;
+      font-size: 14px;
+      font-weight: 600;
+      text-decoration: none;
+      background: var(--surface);
+      color: var(--ink);
+      border: 1px solid var(--border-strong);
+    }
+    .btn-link-outline:hover { background: var(--surface-warm); }
 
     /* FAQ */
     .faq-list {
@@ -531,13 +898,13 @@ export function renderHomeHtml(origin: string = SITE_ORIGIN): string {
     details {
       background: var(--surface);
       border: 1px solid var(--border);
-      border-radius: var(--radius-sm);
-      padding: 14px 18px;
+      border-radius: 10px;
+      padding: 16px 20px;
     }
 
     summary {
       cursor: pointer;
-      font-weight: 600;
+      font-weight: 700;
       font-size: 15px;
       color: var(--ink);
       list-style: none;
@@ -552,30 +919,31 @@ export function renderHomeHtml(origin: string = SITE_ORIGIN): string {
       content: "+";
       font-family: var(--mono);
       font-size: 18px;
-      color: var(--ink-muted);
+      color: var(--cf-orange-deep);
     }
     details[open] summary::after { content: "−"; }
 
     details p {
-      margin: 10px 0 0;
+      margin: 12px 0 0;
       font-size: 14px;
       color: var(--ink-secondary);
     }
 
     code {
       font-family: var(--mono);
-      font-size: 0.9em;
-      background: var(--surface-subtle);
-      padding: 2px 5px;
-      border-radius: 4px;
+      font-size: 0.88em;
+      background: var(--surface-warm);
+      color: var(--ink);
+      padding: 2px 6px;
+      border-radius: 5px;
     }
 
     /* Footer */
     footer {
-      margin-top: 24px;
+      margin-top: 28px;
       border-top: 1px solid var(--border);
       background: var(--surface);
-      padding: 28px 0;
+      padding: 30px 0;
       font-size: 14px;
       color: var(--ink-secondary);
     }
@@ -590,7 +958,7 @@ export function renderHomeHtml(origin: string = SITE_ORIGIN): string {
 
     .footer-links {
       display: flex;
-      gap: 16px;
+      gap: 18px;
       flex-wrap: wrap;
     }
 
@@ -599,12 +967,19 @@ export function renderHomeHtml(origin: string = SITE_ORIGIN): string {
       text-decoration: none;
       padding: 4px 0;
     }
-    .footer-links a:hover { color: var(--ink); text-decoration: underline; }
+    .footer-links a:hover { color: var(--cf-orange-deep); text-decoration: underline; }
 
-    @media (max-width: 640px) {
-      .hero { padding: 36px 0 24px; }
-      .tool-card { padding: 18px; }
-      .btn-primary { width: 100%; }
+    @media (max-width: 820px) {
+      .pipeline { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+      .bento-2 { grid-template-columns: 1fr; }
+    }
+
+    @media (max-width: 600px) {
+      .hero { padding: 34px 0 24px; }
+      .pipeline { grid-template-columns: 1fr; }
+      .workbench-body { padding: 18px 16px; }
+      .btn-cf { width: 100%; }
+      nav a.nav-cta { margin-left: 0; }
     }
   </style>
 </head>
@@ -614,16 +989,18 @@ export function renderHomeHtml(origin: string = SITE_ORIGIN): string {
   <header>
     <div class="container nav-bar">
       <a class="brand" href="/">
-        <img src="/favicon.svg" alt="upa 图标" width="28" height="28">
+        <img src="/favicon.svg" alt="upa 品牌图标" width="28" height="28">
         <span>upa</span>
-        <span class="brand-badge">Cloudflare Edge</span>
+        <span class="brand-tag">Workers Edge</span>
       </a>
       <nav aria-label="主导航">
-        <a href="#downloader">在线下载器</a>
-        <a href="#features">安全架构</a>
-        <a href="#api">API 与 upy</a>
-        <a href="#faq">常见问题</a>
-        <a href="${REPO_URL}" target="_blank" rel="noopener noreferrer">GitHub 源码</a>
+        <a href="#downloader">下载器</a>
+        <a href="#architecture">架构</a>
+        <a href="#docs">文档与示例</a>
+        <a href="#endpoints">端点速查</a>
+        <a href="#security">安全部署</a>
+        <a href="#faq">FAQ</a>
+        <a class="nav-cta" href="${REPO_URL}" target="_blank" rel="noopener noreferrer">GitHub 源码</a>
       </nav>
     </div>
   </header>
@@ -631,111 +1008,343 @@ export function renderHomeHtml(origin: string = SITE_ORIGIN): string {
   <main id="main-content">
     <section class="hero" id="downloader">
       <div class="container">
-        <div class="eyebrow"><span class="dot" aria-hidden="true"></span>无状态 · 零存储 · 零留痕边缘代理</div>
-        <h1>GitHub Release 高速中转代理</h1>
-        <p class="lead">
-          输入任意 GitHub 公开 Release 资源地址，经 Cloudflare 边缘节点<strong>流式读取到浏览器内存</strong>并在完成后自动保存文件；同时为 CLI 与 <code>upy</code> 提供完整的公开/私有 Release 代理能力。
-        </p>
+        <div class="hero-header">
+          <div class="eyebrow"><span class="pulse-dot" aria-hidden="true"></span>Cloudflare Workers · 无状态 · 零留痕边缘加速</div>
+          <h1>GitHub Release <span class="hl-orange">边缘加速</span>代理</h1>
+          <p class="lead">
+            专为开发者与 VPS 部署打造的无状态中转服务。输入任意 GitHub 公开 Release 地址，经由 Cloudflare 边缘节点<strong>流式读取到浏览器内存</strong>并在完成后自动保存（限定 200 MB 以内）；终端与 <code>upy</code> 同时支持公开与私有仓库全链路加速。
+          </p>
+        </div>
 
-        <div class="tool-card">
-          <form id="download-form" novalidate>
-            <div class="field-header">
-              <label class="field-label" for="release-url">GitHub 公开 Release 资源地址或简写</label>
-              <span class="limit-badge">网页流式限额 ≤ 200 MB</span>
+        <div class="workbench">
+          <div class="workbench-bar">
+            <div class="wb-title">
+              <span class="wb-lights" aria-hidden="true"><span></span><span></span><span></span></span>
+              <span>PUBLIC RELEASE STREAMING WORKBENCH</span>
             </div>
+            <span class="wb-limit">浏览器内存流式限额 ≤ 200 MB</span>
+          </div>
 
-            <div class="input-row">
-              <input
-                id="release-url"
-                name="releaseUrl"
-                class="url-input"
-                type="url"
-                inputmode="url"
-                autocomplete="off"
-                spellcheck="false"
-                placeholder="https://github.com/owner/repo/releases/download/v1.0.0/app.tar.gz"
-                required
-              >
-              <button id="download-btn" class="btn btn-primary" type="submit">流式代理下载</button>
-            </div>
-
-            <div class="helper-row">
-              <div class="quick-actions">
-                <button id="fill-demo-btn" class="btn btn-secondary" type="button">填入示例（upy SHA256SUMS）</button>
-                <button id="copy-proxy-btn" class="btn btn-secondary" type="button">复制代理直链</button>
-                <button id="copy-curl-btn" class="btn btn-secondary" type="button">复制 curl 命令</button>
+          <div class="workbench-body">
+            <form id="download-form" novalidate>
+              <label class="wb-label" for="release-url">粘贴 GitHub 公开 Release 资源地址（或输入 owner/repo/tag/filename 简写）</label>
+              <div class="input-row">
+                <input
+                  id="release-url"
+                  name="releaseUrl"
+                  class="url-input"
+                  type="url"
+                  inputmode="url"
+                  autocomplete="off"
+                  spellcheck="false"
+                  placeholder="https://github.com/AaronConlon/upy/releases/latest/download/SHA256SUMS"
+                  required
+                >
+                <button id="download-btn" class="btn btn-cf" type="submit">流式代理下载</button>
               </div>
-              <span class="hint-text">支持 <code>/releases/download/</code>、<code>/releases/latest/download/</code>、<code>/archive/</code> 与 <code>owner/repo/tag/file</code></span>
-            </div>
-          </form>
 
-          <div id="status-panel" class="status-panel" role="status" aria-live="polite">
-            <div class="status-top">
-              <span id="status-title" class="status-title">准备就绪</span>
-              <button id="cancel-btn" class="btn btn-danger" type="button" hidden>取消下载</button>
+              <div id="route-preview" class="route-preview">
+                代理路由预览：<strong>${safeOrigin}/https://github.com/{owner}/{repo}/releases/download/{tag}/{filename}</strong>
+              </div>
+
+              <div class="wb-actions">
+                <div class="chip-group">
+                  <span class="chip-label">快速填入：</span>
+                  <button class="btn btn-ghost-dark" type="button" data-preset="https://github.com/AaronConlon/upy/releases/latest/download/SHA256SUMS">upy SHA256SUMS</button>
+                  <button class="btn btn-ghost-dark" type="button" data-preset="AaronConlon/upy/latest/SHA256SUMS">简写 owner/repo/latest</button>
+                </div>
+                <div class="chip-group">
+                  <button id="copy-proxy-btn" class="btn btn-ghost-dark" type="button">复制代理直链</button>
+                  <button id="copy-curl-btn" class="btn btn-ghost-dark" type="button">复制 curl 命令</button>
+                </div>
+              </div>
+            </form>
+
+            <div id="status-panel" class="status-panel" role="status" aria-live="polite">
+              <div class="status-top">
+                <span id="status-title" class="status-title">准备就绪</span>
+                <button id="cancel-btn" class="btn btn-cancel-dark" type="button" hidden>取消下载</button>
+              </div>
+              <div class="progress-track" aria-hidden="true">
+                <div id="progress-fill" class="progress-fill"></div>
+              </div>
+              <div id="telemetry" class="telemetry"></div>
             </div>
-            <div class="progress-track" aria-hidden="true">
-              <div id="progress-fill" class="progress-fill"></div>
-            </div>
-            <div id="telemetry" class="telemetry"></div>
+          </div>
+        </div>
+
+        <div class="pipeline" aria-label="边缘流式透传流程">
+          <div class="pipe-step">
+            <div class="pipe-num">STEP 01</div>
+            <div class="pipe-name">客户端发起请求</div>
+            <p class="pipe-desc">浏览器免鉴权流式拉取，或 CLI 通过 Header 传入只读 PAT</p>
+          </div>
+          <div class="pipe-step">
+            <div class="pipe-num">STEP 02</div>
+            <div class="pipe-name">upa 边缘安全校验</div>
+            <p class="pipe-desc">拦截 Query 泄露、校验路径白名单与合法 Authorization 格式</p>
+          </div>
+          <div class="pipe-step">
+            <div class="pipe-num">STEP 03</div>
+            <div class="pipe-name">拦截 302 剥离鉴权</div>
+            <p class="pipe-desc">校验 S3 目标域防 SSRF，向签名直链发起请求前自动清除 Auth 头</p>
+          </div>
+          <div class="pipe-step">
+            <div class="pipe-num">STEP 04</div>
+            <div class="pipe-name">零落盘流式返回</div>
+            <p class="pipe-desc">透传 Content-Length 与 Range，私有响应强制 no-store</p>
           </div>
         </div>
       </div>
     </section>
 
-    <section id="features">
+    <section id="architecture">
       <div class="container">
-        <h2>零留痕与安全白名单架构</h2>
-        <p class="section-desc">代码开源透明、零运行时第三方依赖，默认关闭持久化日志，专注 GitHub Release 与源码归档分发。</p>
-        <div class="grid-3">
-          <article class="card">
-            <h3>纯流式透传，零存储</h3>
-            <p>不接入 KV / D1 / R2 等任何存储，文件流直接从 GitHub 边缘透传至客户端；网页端通过 <code>ReadableStream</code> 逐块读入内存，严格限制 200 MB 上限以保护浏览器内存。</p>
+        <div class="section-head">
+          <div class="section-kicker">Architecture &amp; Trust</div>
+          <h2>为高安全敏感场景设计的四项工程原则</h2>
+          <p class="section-desc">代码体量精简、零第三方运行时依赖，面向自托管与开源审计设计。</p>
+        </div>
+        <div class="bento-2">
+          <article class="bento-card">
+            <span class="bento-idx">01 · STATELESS</span>
+            <h3>纯透传、零持久化存储</h3>
+            <p>不绑定任何 Cloudflare KV / D1 / R2，文件流直接从上游透传至客户端；网页端以 <code>ReadableStream</code> 分块读入内存，200 MB 双重上限校验保护标签页内存安全。</p>
           </article>
-          <article class="card">
-            <h3>Header 鉴权，零日志留痕</h3>
-            <p>私有仓库 PAT 仅允许通过 <code>Authorization</code> 请求头在单次请求内存中临时使用，禁止 URL Query 传参，自动附加 <code>Cache-Control: private, no-store</code>。</p>
+          <article class="bento-card">
+            <span class="bento-idx">02 · ZERO-LOGGING</span>
+            <h3>Header 鉴权与零日志留痕</h3>
+            <p>私有仓库 PAT 仅允许通过 <code>Authorization</code> 请求头在单次请求内存中短暂存在，禁止 Query 参数传参；<code>wrangler.jsonc</code> 显式关闭持久化日志，私有响应附加 <code>Cache-Control: private, no-store</code>。</p>
           </article>
-          <article class="card">
-            <h3>严格白名单与防 SSRF</h3>
-            <p>所有 302 重定向均手动拦截并校验 <code>https:</code> 与 GitHub 官方存储域名白名单，跳转 S3 预签名地址前自动剥离 <code>Authorization</code> 头。</p>
+          <article class="bento-card">
+            <span class="bento-idx">03 · RATE-LIMIT SAFE</span>
+            <h3>公开免 API 配额 &amp; 私有 HEAD 兼容</h3>
+            <p>未携带 Token 的 <code>/r/...</code> 请求直连 <code>github.com</code>，彻底绕过 GitHub 60 次/小时匿名 IP 限流；私有 <code>HEAD</code> 请求直接消费 Metadata API，避免 S3 预签名返回 <code>403</code>。</p>
+          </article>
+          <article class="bento-card">
+            <span class="bento-idx">04 · SSRF GUARD</span>
+            <h3>严格域名白名单与 RFC 5987 文件名</h3>
+            <p>手动跟踪最多 3 跳重定向并逐跳校验 <code>https:</code> 与 GitHub 官方存储域；自动清洗文件名控制字符并输出 RFC 5987 编码，完美支持含 <code>/</code> 的 Git Tag（如 <code>cli/v1.2.0</code>）。</p>
           </article>
         </div>
       </div>
     </section>
 
-    <section id="api">
+    <section id="docs">
       <div class="container">
-        <h2>CLI 与 upy 一键接入</h2>
-        <p class="section-desc">超过 200 MB 的大文件或私有仓库资产，推荐直接使用 <code>curl</code> 或 <code>upy</code> 命令行拉取，支持 <code>Range</code> 断点续传。</p>
-        <div class="grid-2">
-          <div class="code-card">
-            <div class="code-head">
-              <h3>按 Tag + 文件名下载（公开 / 私有）</h3>
-              <button class="copy-mini" type="button" data-copy-target="code-r">复制</button>
-            </div>
-            <pre id="code-r"># 公开仓库最新 Release（不消耗 API 配额）
-curl -fL -o SHA256SUMS \\
-  "${safeOrigin}/r/AaronConlon/upy/latest/SHA256SUMS"
+        <div class="section-head">
+          <div class="section-kicker">Documentation &amp; Examples</div>
+          <h2>完备的 CLI、upy 与 CI/CD 接入示例</h2>
+          <p class="section-desc">超过 200 MB 的大文件、自动化发布或私有仓库拉取，选择对应场景复制即可直接运行。</p>
+        </div>
 
-# 私有仓库指定 Tag（PAT 仅在 Header 内存透传）
-curl -fL -H "Authorization: Bearer &lt;YOUR_PAT&gt;" \\
+        <div class="docs-shell">
+          <div class="tab-bar" role="tablist" aria-label="集成文档示例切换">
+            <button class="tab-btn" role="tab" aria-selected="true" aria-controls="panel-curl" id="tab-curl" type="button">curl 公开 / 私有</button>
+            <button class="tab-btn" role="tab" aria-selected="false" aria-controls="panel-upy" id="tab-upy" type="button">upy 集成配置</button>
+            <button class="tab-btn" role="tab" aria-selected="false" aria-controls="panel-api" id="tab-api" type="button">GitHub API 兼容</button>
+            <button class="tab-btn" role="tab" aria-selected="false" aria-controls="panel-asset" id="tab-asset" type="button">Asset 单跳 / wget</button>
+            <button class="tab-btn" role="tab" aria-selected="false" aria-controls="panel-ci" id="tab-ci" type="button">Dockerfile / CI</button>
+          </div>
+
+          <div class="doc-panel is-active" role="tabpanel" id="panel-curl" aria-labelledby="tab-curl">
+            <div class="doc-panel-head">
+              <div>
+                <div class="doc-panel-title">使用 curl 按 Tag + 文件名拉取（免查 Asset ID，支持断点续传）</div>
+                <p class="doc-panel-note">支持 latest、含斜杠的 Tag（如 cli/v1.2.0）、-C - 断点续传与 -I 元数据探测。</p>
+              </div>
+              <button class="btn btn-ghost-dark" type="button" data-copy-target="code-curl">复制代码</button>
+            </div>
+            <pre class="code-box" id="code-curl"><span class="tok-c"># 1. 公开仓库最新 Release（直连 github.com，不消耗 API 限额）</span>
+<span class="tok-k">curl</span> -fL -o SHA256SUMS \\
+  <span class="tok-s">"${safeOrigin}/r/AaronConlon/upy/latest/SHA256SUMS"</span>
+
+<span class="tok-c"># 2. 私有仓库指定 Tag（PAT 仅通过 Authorization Header 传递）</span>
+<span class="tok-k">curl</span> -fL -H <span class="tok-s">"Authorization: Bearer ghp_your_fine_grained_pat"</span> \\
+  -o app-linux-amd64.tar.gz \\
+  <span class="tok-s">"${safeOrigin}/r/owner/repo/v1.0.0/app-linux-amd64.tar.gz"</span>
+
+<span class="tok-c"># 3. 支持含 "/" 的 Git Tag 与大文件断点续传 (-C -)</span>
+<span class="tok-k">curl</span> -fL -C - -H <span class="tok-s">"Authorization: Bearer ghp_your_pat"</span> \\
+  -o cli-linux.tar.gz \\
+  <span class="tok-s">"${safeOrigin}/r/owner/repo/cli/v1.2.0/cli-linux.tar.gz"</span>
+
+<span class="tok-c"># 4. HEAD 请求探测文件大小（私有仓库同样返回 200 与 Content-Length）</span>
+<span class="tok-k">curl</span> -fsI -H <span class="tok-s">"Authorization: Bearer ghp_your_pat"</span> \\
+  <span class="tok-s">"${safeOrigin}/r/owner/repo/latest/app-linux-amd64.tar.gz"</span></pre>
+          </div>
+
+          <div class="doc-panel" role="tabpanel" id="panel-upy" aria-labelledby="tab-upy">
+            <div class="doc-panel-head">
+              <div>
+                <div class="doc-panel-title">在 upy v0.8.11+ 中配置全局代理加速与自更新加速</div>
+                <p class="doc-panel-note">支持填写纯域名自动补全 https://，也可用环境变量 UPY_PROXY_URL 临时覆盖。</p>
+              </div>
+              <button class="btn btn-ghost-dark" type="button" data-copy-target="code-upy">复制代码</button>
+            </div>
+            <pre class="code-box" id="code-upy"><span class="tok-c"># ~/.upy/config.yaml</span>
+<span class="tok-k">github:</span>
+  <span class="tok-c"># 建议配置只读 Fine-grained PAT（公开仓库也可享受 5000 次/小时 API 配额）</span>
+  token: <span class="tok-s">github_pat_your_readonly_token</span>
+  proxy_enabled: <span class="tok-k">true</span>
+  proxy_url: <span class="tok-s">${displayHost}</span>
+
+<span class="tok-k">update:</span>
+  check: <span class="tok-k">true</span>
+  proxy_enabled: <span class="tok-k">true</span>
+  <span class="tok-c"># proxy_url 可省略，默认自动复用 github.proxy_url</span>
+
+<span class="tok-c"># 临时使用环境变量覆盖代理地址（适合 CI 或单次测试）：</span>
+UPY_PROXY_URL=<span class="tok-s">${safeOrigin}</span> upy release latest</pre>
+          </div>
+
+          <div class="doc-panel" role="tabpanel" id="panel-api" aria-labelledby="tab-api">
+            <div class="doc-panel-head">
+              <div>
+                <div class="doc-panel-title">GitHub Release API 兼容路由（现有 SDK / 脚本替换 apiBase 即可）</div>
+                <p class="doc-panel-note">仅放行 /repos/{owner}/{repo}/releases... 路径，拦截非 Release 接口保障安全边界。</p>
+              </div>
+              <button class="btn btn-ghost-dark" type="button" data-copy-target="code-api">复制代码</button>
+            </div>
+            <pre class="code-box" id="code-api"><span class="tok-c"># 查询 Release 列表（仅透传安全的 per_page 与 page 参数）</span>
+<span class="tok-k">curl</span> -fsS -H <span class="tok-s">"Authorization: Bearer ghp_your_pat"</span> \\
+  <span class="tok-s">"${safeOrigin}/repos/AaronConlon/upy/releases?per_page=10&amp;page=1"</span>
+
+<span class="tok-c"># 查询最新 Release 元数据</span>
+<span class="tok-k">curl</span> -fsS -H <span class="tok-s">"Authorization: Bearer ghp_your_pat"</span> \\
+  <span class="tok-s">"${safeOrigin}/repos/AaronConlon/upy/releases/latest"</span>
+
+<span class="tok-c"># 下载私有 Asset 二进制流（自动拦截 302 并剥离 Authorization）</span>
+<span class="tok-k">curl</span> -fL \\
+  -H <span class="tok-s">"Authorization: Bearer ghp_your_pat"</span> \\
+  -H <span class="tok-s">"Accept: application/octet-stream"</span> \\
+  -o bundle.zip \\
+  <span class="tok-s">"${safeOrigin}/repos/owner/repo/releases/assets/12345678"</span></pre>
+          </div>
+
+          <div class="doc-panel" role="tabpanel" id="panel-asset" aria-labelledby="tab-asset">
+            <div class="doc-panel-head">
+              <div>
+                <div class="doc-panel-title">按 Asset ID 单跳下载（省去元数据查询）与 wget 透传示例</div>
+                <p class="doc-panel-note">适合已在脚本中拿到 asset_id 的场景，减少一次 GitHub API 请求。</p>
+              </div>
+              <button class="btn btn-ghost-dark" type="button" data-copy-target="code-asset">复制代码</button>
+            </div>
+            <pre class="code-box" id="code-asset"><span class="tok-c"># 按 Asset ID 单跳下载私有附件</span>
+<span class="tok-k">curl</span> -fL -H <span class="tok-s">"Authorization: Bearer ghp_your_pat"</span> \\
   -o app.tar.gz \\
-  "${safeOrigin}/r/owner/repo/v1.0.0/app.tar.gz"</pre>
+  <span class="tok-s">"${safeOrigin}/asset/owner/repo/12345678"</span>
+
+<span class="tok-c"># 使用 wget 断点续传下载公开 Release 完整链接（兼容前缀代理写法）</span>
+<span class="tok-k">wget</span> -c -O SHA256SUMS \\
+  <span class="tok-s">"${safeOrigin}/https://github.com/AaronConlon/upy/releases/latest/download/SHA256SUMS"</span>
+
+<span class="tok-c"># 下载仓库 Tag 源码归档包（自动校验并透传 codeload.github.com）</span>
+<span class="tok-k">curl</span> -fL -o source.tar.gz \\
+  <span class="tok-s">"${safeOrigin}/https://github.com/AaronConlon/upa/archive/refs/heads/main.tar.gz"</span></pre>
           </div>
 
-          <div class="code-card">
-            <div class="code-head">
-              <h3>upy 配置加速（~/.upy/config.yaml）</h3>
-              <button class="copy-mini" type="button" data-copy-target="code-upy">复制</button>
+          <div class="doc-panel" role="tabpanel" id="panel-ci" aria-labelledby="tab-ci">
+            <div class="doc-panel-head">
+              <div>
+                <div class="doc-panel-title">Dockerfile BuildKit Secret 安全拉取私有 Release（镜像层零残留）</div>
+                <p class="doc-panel-note">结合 --mount=type=secret，确保构建完成的 Docker 镜像中不留存任何 PAT。</p>
+              </div>
+              <button class="btn btn-ghost-dark" type="button" data-copy-target="code-ci">复制代码</button>
             </div>
-            <pre id="code-upy">github:
-  token: github_pat_your_readonly_token
-  proxy_enabled: true
-  proxy_url: ${safeOrigin.replace(/^https?:\/\//, '')}
+            <pre class="code-box" id="code-ci"><span class="tok-c"># syntax=docker/dockerfile:1</span>
+<span class="tok-k">FROM</span> alpine:3.21
+<span class="tok-k">RUN</span> apk add --no-cache curl ca-certificates
+<span class="tok-k">RUN</span> --mount=type=secret,id=gh_pat \\
+    curl -fsSL \\
+      -H <span class="tok-s">"Authorization: Bearer $(cat /run/secrets/gh_pat)"</span> \\
+      -o /usr/local/bin/app \\
+      <span class="tok-s">"${safeOrigin}/r/owner/private-repo/v1.0.0/app-linux-amd64"</span> \\
+    &amp;&amp; chmod +x /usr/local/bin/app</pre>
+          </div>
+        </div>
+      </div>
+    </section>
 
-update:
-  proxy_enabled: true</pre>
+    <section id="endpoints">
+      <div class="container">
+        <div class="section-head">
+          <div class="section-kicker">API Reference</div>
+          <h2>完整端点规格速查表</h2>
+          <p class="section-desc">所有下载端点均仅允许 <code>GET</code> 与 <code>HEAD</code> 方法，拒绝 URL Query 携带敏感凭证。</p>
+        </div>
+
+        <div class="table-wrap">
+          <table>
+            <thead>
+              <tr>
+                <th>方法</th>
+                <th>路径模式</th>
+                <th>鉴权与行为说明</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr>
+                <td><span class="method-pill">GET / HEAD</span></td>
+                <td><code>/r/{owner}/{repo}/{tag}/{filename}</code></td>
+                <td>推荐端点。无 Token 时直连 <code>github.com</code>（不占 API 配额）；带 <code>Authorization</code> 时经 API 查元数据并流式透传，支持 <code>latest</code> 与含 <code>/</code> 的 Tag。</td>
+              </tr>
+              <tr>
+                <td><span class="method-pill">GET / HEAD</span></td>
+                <td><code>/asset/{owner}/{repo}/{asset_id}</code></td>
+                <td>单跳直取 Asset 二进制流（<code>HEAD</code> 自动走 JSON 元数据避免 S3 403）。</td>
+              </tr>
+              <tr>
+                <td><span class="method-pill">GET / HEAD</span></td>
+                <td><code>/repos/{owner}/{repo}/releases[/*]</code></td>
+                <td>GitHub Release API 兼容层（支持列表、<code>latest</code>、<code>tags/{tag}</code>、<code>assets/{id}</code>），供 <code>upy</code> 与第三方 SDK 直接替换 <code>apiBase</code>。</td>
+              </tr>
+              <tr>
+                <td><span class="method-pill">GET / HEAD</span></td>
+                <td><code>/https://github.com/{owner}/{repo}/releases/download/...</code></td>
+                <td>公开仓库前缀透传（兼容 <code>/releases/latest/download/</code>、<code>/archive/</code> 及斜杠折叠），强制剥离 <code>Authorization</code>。</td>
+              </tr>
+              <tr>
+                <td><span class="method-pill">GET / HEAD</span></td>
+                <td><code>/healthz</code></td>
+                <td>服务探活接口，返回 <code>200 OK</code> 与 <code>{"status":"ok"}</code>。</td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
+    </section>
+
+    <section id="security">
+      <div class="container">
+        <div class="section-head">
+          <div class="section-kicker">Security &amp; Self-Hosting</div>
+          <h2>生产安全建议与一键自部署</h2>
+          <p class="section-desc">涉及核心业务私有仓库时，建议 1 分钟部署到你自己的 Cloudflare 账号以实现完全隔离。</p>
+        </div>
+
+        <div class="bento-2">
+          <div class="playbook-card">
+            <h3>最佳实践与风控防护</h3>
+            <ul class="checklist">
+              <li>使用 GitHub <strong>Fine-grained PAT</strong>，仅勾选目标仓库且仅授予 <code>Contents: Read-only</code> 权限。</li>
+              <li>在 Cloudflare WAF 中配置 Rate Limiting（建议单 IP 每分钟 60 次请求，超限返回 <code>429</code>）。</li>
+              <li>生产环境绑定自定义二级域名并关闭默认 <code>*.workers.dev</code>（已在 <code>wrangler.jsonc</code> 默认配置）。</li>
+              <li>由于 Cloudflare 共享出口 IP，频繁查询 <code>/repos/.../releases</code> 建议携带只读 Token 获得 5000 次/小时配额。</li>
+            </ul>
+          </div>
+
+          <div class="playbook-card">
+            <h3>1 分钟部署你的私有实例</h3>
+            <ul class="checklist">
+              <li>Cloudflare Workers 免费版即享每日 100,000 次请求，纯流式透传几乎不消耗 CPU 时间。</li>
+              <li>本地部署只需执行：<code>pnpm install &amp;&amp; pnpm exec wrangler login &amp;&amp; pnpm run deploy</code>。</li>
+              <li>完整架构文档、安全边界与测试脚本全部开源托管在 GitHub。</li>
+            </ul>
+            <div class="deploy-actions">
+              <a class="btn-link-cf" href="${DEPLOY_URL}" target="_blank" rel="noopener noreferrer">一键部署到 Cloudflare</a>
+              <a class="btn-link-outline" href="${UPY_REPO_URL}" target="_blank" rel="noopener noreferrer">了解 upy 部署工具</a>
+            </div>
           </div>
         </div>
       </div>
@@ -743,19 +1352,26 @@ update:
 
     <section id="faq">
       <div class="container">
-        <h2>常见问题</h2>
+        <div class="section-head">
+          <div class="section-kicker">FAQ</div>
+          <h2>常见问题解答</h2>
+        </div>
         <div class="faq-list">
           <details>
             <summary>为什么网页端下载限制在 200 MB 以内？超过 200 MB 怎么办？</summary>
-            <p>网页端通过 <code>fetch</code> + <code>ReadableStream</code> 将文件流式读取到浏览器内存中，完成后组装 <code>Blob</code> 触发保存。为避免大文件占满标签页内存导致崩溃，网页端在检查 <code>Content-Length</code> 及流式读取过程中均强制限制 200 MB（209,715,200 字节）。超过 200 MB 请点击「复制 curl 命令」在终端下载，支持断点续传且无内存占用问题。</p>
+            <p>网页端通过 <code>fetch</code> + <code>ReadableStream</code> 将文件流式读取到浏览器内存中，完成后组装 <code>Blob</code> 触发保存。为避免大文件占满标签页内存导致崩溃，网页端在检查 <code>Content-Length</code> 及流式分块读取过程中均严格限制 200 MB（209,715,200 字节）。超过 200 MB 请点击「复制 curl 命令」在终端下载，支持断点续传且无内存上限。</p>
           </details>
           <details>
             <summary>私有仓库怎么通过 upa 下载？为什么网页不提供 Token 输入框？</summary>
-            <p>为避免 Token 在浏览器扩展、剪贴板或表单历史中意外残留，网页下载器仅面向公开 Release。私有仓库请使用 <code>curl</code> 或 <code>upy</code>，配合最小权限的 GitHub Fine-grained PAT（仅授予目标仓库 <code>Contents: Read-only</code>）通过 <code>Authorization: Bearer</code> 请求头调用 <code>/r/...</code>、<code>/asset/...</code> 或 <code>/repos/.../releases...</code>。</p>
+            <p>为避免 Token 在浏览器扩展、剪贴板或表单自动填充中意外残留，网页工作台仅面向公开 Release。私有仓库请使用 <code>curl</code> 或 <code>upy</code>，配合最小权限 Fine-grained PAT 通过 <code>Authorization: Bearer</code> 请求头调用。</p>
+          </details>
+          <details>
+            <summary>为什么必须剔除重定向后的 Authorization 头？</summary>
+            <p>GitHub Asset API 返回的 302 目标地址是带有临时签名的 <code>objects.githubusercontent.com</code> / S3 直链。如果继续携带 GitHub 的 <code>Authorization</code> 头，对象存储会直接返回 <code>400</code> 或 <code>403</code>；<code>upa</code> 在验证目标域名白名单后会自动剥离该请求头。</p>
           </details>
           <details>
             <summary>upa 会记录访问日志或缓存我的文件吗？</summary>
-            <p>不会。本项目在 <code>wrangler.jsonc</code> 中显式关闭了持久化调用日志（<code>observability.enabled: false</code>），不绑定任何数据库或对象存储；敏感生产环境也可以点击页脚的一键部署按钮自行部署到你的 Cloudflare 账号。</p>
+            <p>不会。<code>wrangler.jsonc</code> 显式关闭了持久化调用日志（<code>observability.enabled: false</code>），不绑定任何存储，且所有携带 <code>Authorization</code> 的响应都会强制返回 <code>Cache-Control: private, no-store</code> 与 <code>Vary: Authorization</code>。</p>
           </details>
         </div>
       </div>
@@ -764,11 +1380,12 @@ update:
 
   <footer>
     <div class="container footer-inner">
-      <div><strong>upa</strong> · 无状态 GitHub Release 代理服务 · MIT License</div>
+      <div><strong>upa</strong> · 无状态 GitHub Release 边缘代理 · MIT License</div>
       <div class="footer-links">
         <a href="${REPO_URL}" target="_blank" rel="noopener noreferrer">GitHub 仓库</a>
         <a href="${DEPLOY_URL}" target="_blank" rel="noopener noreferrer">一键部署到 Cloudflare</a>
         <a href="/healthz">服务健康检查</a>
+        <a href="/sitemap.xml">Sitemap</a>
       </div>
     </div>
   </footer>
@@ -786,7 +1403,7 @@ update:
       const form = document.getElementById('download-form');
       const input = document.getElementById('release-url');
       const downloadBtn = document.getElementById('download-btn');
-      const fillDemoBtn = document.getElementById('fill-demo-btn');
+      const routePreview = document.getElementById('route-preview');
       const copyProxyBtn = document.getElementById('copy-proxy-btn');
       const copyCurlBtn = document.getElementById('copy-curl-btn');
       const statusPanel = document.getElementById('status-panel');
@@ -815,7 +1432,6 @@ update:
           return { ok: false, error: '请输入 GitHub 公开 Release 资源地址。' };
         }
 
-        // Support shorthand: owner/repo/tag/filename or owner/repo/latest/filename
         if (!raw.includes('://') && !raw.startsWith('/')) {
           const parts = raw.split('/').filter(Boolean);
           if (parts.length >= 4) {
@@ -863,6 +1479,24 @@ update:
         };
       }
 
+      function updateRoutePreview() {
+        const val = input.value.trim();
+        if (!val) {
+          routePreview.innerHTML = '代理路由预览：<strong>' + window.location.origin + '/https://github.com/{owner}/{repo}/releases/download/{tag}/{filename}</strong>';
+          return;
+        }
+        const parsed = parseInputToProxy(val);
+        routePreview.textContent = '';
+        if (parsed.ok) {
+          const prefix = document.createTextNode('代理路由预览：');
+          const strong = document.createElement('strong');
+          strong.textContent = window.location.origin + parsed.proxyPath;
+          routePreview.append(prefix, strong);
+        } else {
+          routePreview.textContent = '格式提示：' + parsed.error;
+        }
+      }
+
       function setStatus(kind, title, metricsText, percent) {
         statusPanel.classList.add('is-visible');
         statusPanel.classList.toggle('is-error', kind === 'error');
@@ -902,16 +1536,21 @@ update:
       async function copyText(text, btn, defaultLabel) {
         try {
           await navigator.clipboard.writeText(text);
-          btn.textContent = '已复制';
+          btn.textContent = '已复制 ✓';
           setTimeout(() => { btn.textContent = defaultLabel; }, 1600);
         } catch {
           setStatus('error', '剪贴板写入失败，请手动复制。', text, 0);
         }
       }
 
-      fillDemoBtn.addEventListener('click', () => {
-        input.value = DEMO_URL;
-        input.focus();
+      input.addEventListener('input', updateRoutePreview);
+
+      document.querySelectorAll('[data-preset]').forEach((btn) => {
+        btn.addEventListener('click', () => {
+          input.value = btn.getAttribute('data-preset') || DEMO_URL;
+          updateRoutePreview();
+          input.focus();
+        });
       });
 
       copyProxyBtn.addEventListener('click', () => {
@@ -934,17 +1573,27 @@ update:
       });
 
       document.querySelectorAll('[data-copy-target]').forEach((btn) => {
+        const defaultLabel = btn.textContent || '复制代码';
         btn.addEventListener('click', () => {
           const targetId = btn.getAttribute('data-copy-target');
           const el = targetId ? document.getElementById(targetId) : null;
-          if (el) copyText(el.textContent || '', btn, '复制');
+          if (el) copyText(el.textContent || '', btn, defaultLabel);
+        });
+      });
+
+      // Accessible documentation tabs
+      const tabs = [...document.querySelectorAll('[role="tab"]')];
+      const panels = [...document.querySelectorAll('[role="tabpanel"]')];
+      tabs.forEach((tab) => {
+        tab.addEventListener('click', () => {
+          const targetId = tab.getAttribute('aria-controls');
+          tabs.forEach((t) => t.setAttribute('aria-selected', String(t === tab)));
+          panels.forEach((p) => p.classList.toggle('is-active', p.id === targetId));
         });
       });
 
       cancelBtn.addEventListener('click', () => {
-        if (activeController) {
-          activeController.abort();
-        }
+        if (activeController) activeController.abort();
       });
 
       form.addEventListener('submit', async (event) => {
@@ -955,16 +1604,14 @@ update:
           return;
         }
 
-        if (activeController) {
-          activeController.abort();
-        }
+        if (activeController) activeController.abort();
         const controller = new AbortController();
         activeController = controller;
         downloadBtn.disabled = true;
         cancelBtn.hidden = false;
 
         const startedAt = performance.now();
-        setStatus('info', '正在连接边缘代理并请求资源…', parsed.proxyPath, 5);
+        setStatus('info', '正在连接 Cloudflare 边缘节点并流式拉取…', parsed.proxyPath, 6);
 
         try {
           const res = await fetch(parsed.proxyPath, {
@@ -974,7 +1621,7 @@ update:
           });
 
           if (!res.ok) {
-            throw new Error('代理请求失败（HTTP ' + res.status + '），请确认仓库公开且文件存在。');
+            throw new Error('代理请求失败（HTTP ' + res.status + '），请确认仓库为公开且文件名正确。');
           }
 
           const contentLengthHeader = res.headers.get('Content-Length');
@@ -1046,9 +1693,7 @@ update:
             setStatus('error', msg, '', 0);
           }
         } finally {
-          if (activeController === controller) {
-            activeController = null;
-          }
+          if (activeController === controller) activeController = null;
           downloadBtn.disabled = false;
           cancelBtn.hidden = true;
         }
