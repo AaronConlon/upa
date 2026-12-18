@@ -5,11 +5,12 @@
   "type": "module",
   "description": "Stateless zero-logging GitHub Release proxy on Cloudflare Workers",
   "scripts": {
-    "dev": "wrangler dev",
+    "dev": "wrangler dev --port 17664",
     "deploy": "wrangler deploy",
     "typecheck": "tsc --noEmit",
     "test": "vitest run",
     "test:watch": "vitest",
+    "test:local": "node scripts/smoke-local.mjs",
     "cf-typegen": "wrangler types"
   },
   "devDependencies": {

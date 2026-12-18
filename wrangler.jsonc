@@ -3,6 +3,9 @@
   "name": "upa",
   "main": "src/index.ts",
   "compatibility_date": "2026-12-01",
+  "dev": {
+    "port": 17664
+  },
   // Zero-logging by design: disable persistent invocation logs to avoid retaining request metadata.
   "observability": {
     "enabled": false

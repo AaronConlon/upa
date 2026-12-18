@@ -48,7 +48,21 @@ curl -fL \
   "https://gh.example.com/asset/owner/repo/12345678"
 ```
 
-### 3. 公开仓库完整 URL 透传
+### 3. GitHub Release API 兼容路由（第三方 CLI / SDK 零改动接入）
+
+如果现有工具（如 `upy`、Go/Node 客户端、CI 脚本）原本请求 `https://api.github.com`，只需将 API Base URL 替换为 `https://gh.example.com`，即可直接复用：
+
+- `GET /repos/{owner}/{repo}/releases?per_page=100&page=1`
+- `GET /repos/{owner}/{repo}/releases/latest`
+- `GET /repos/{owner}/{repo}/releases/tags/{tag}`
+- `GET /repos/{owner}/{repo}/releases/assets/{asset_id}`（`Accept: application/octet-stream` 自动拦截 302、剥离 `Authorization` 并流式透传；`Accept: application/vnd.github+json` 返回元数据）
+
+```bash
+# 例如将 upy 或自定义脚本的 apiBase 指向 upa：
+curl -fsS "https://gh.example.com/repos/AaronConlon/upy/releases/latest"
+```
+
+### 4. 公开仓库完整 URL 透传（兼容 `ghfast.top` 前缀风格）
 
 仅放行 `github.com` 下的 `/releases/download/`、`/releases/latest/download/` 与 `/archive/`：
 
@@ -57,7 +71,7 @@ curl -fL -o app-linux-amd64.tar.gz \
   "https://gh.example.com/https://github.com/owner/repo/releases/download/v1.0.0/app-linux-amd64.tar.gz"
 ```
 
-### 4. 健康检查
+### 5. 健康检查
 
 ```bash
 curl -fsS "https://gh.example.com/healthz"
@@ -82,7 +96,10 @@ curl -fsS "https://gh.example.com/healthz"
 pnpm install
 pnpm run typecheck
 pnpm test
-pnpm run dev
+pnpm run dev        # 默认监听 http://127.0.0.1:17664
+
+# 另开终端运行本地端到端真实冒烟测试
+pnpm run test:local
 ```
 
 部署到你的 Cloudflare 账号：

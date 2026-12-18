@@ -1,5 +1,6 @@
 import { textError } from './http.js';
 import { handleAssetRoute } from './routes/asset.js';
+import { handleGitHubApiRoute } from './routes/github-api.js';
 import { handlePassthroughRoute } from './routes/passthrough.js';
 import { handleReleaseRoute } from './routes/release.js';
 import { findForbiddenQueryParam, parseAuthorizationHeader } from './security.js';
@@ -11,6 +12,7 @@ const USAGE_TEXT = [
   '  GET|HEAD /r/{owner}/{repo}/{tag}/{filename}         (optional Authorization header)',
   '  GET|HEAD /r/{owner}/{repo}/latest/{filename}        (optional Authorization header)',
   '  GET|HEAD /asset/{owner}/{repo}/{asset_id}           (optional Authorization header)',
+  '  GET|HEAD /repos/{owner}/{repo}/releases[/*]         (GitHub Release API drop-in)',
   '  GET|HEAD /https://github.com/{owner}/{repo}/releases/download/{tag}/{filename}',
   '  GET|HEAD /https://github.com/{owner}/{repo}/archive/{ref}',
   '  GET      /healthz',
@@ -81,6 +83,18 @@ export async function handleRequest(
     });
     if (assetRes) {
       return assetRes;
+    }
+
+    const githubApiRes = await handleGitHubApiRoute({
+      url,
+      method,
+      acceptHeader: request.headers.get('Accept'),
+      authHeader: authResult.value,
+      rangeHeader,
+      fetchImpl,
+    });
+    if (githubApiRes) {
+      return githubApiRes;
     }
 
     const passthroughRes = await handlePassthroughRoute({
