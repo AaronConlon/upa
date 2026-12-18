@@ -5,13 +5,22 @@ const DEPLOY_URL = `https://deploy.workers.cloudflare.com/?url=${REPO_URL}`;
 
 export const FAVICON_SVG = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" fill="none">
   <defs>
-    <linearGradient id="fg" x1="0" y1="0" x2="64" y2="64" gradientUnits="userSpaceOnUse">
-      <stop offset="0%" stop-color="#FF9A3C"/>
-      <stop offset="100%" stop-color="#E56700"/>
+    <linearGradient id="upaBg" x1="6" y1="4" x2="58" y2="60" gradientUnits="userSpaceOnUse">
+      <stop offset="0%" stop-color="#FFA447"/>
+      <stop offset="52%" stop-color="#F38020"/>
+      <stop offset="100%" stop-color="#D44F00"/>
+    </linearGradient>
+    <linearGradient id="upaRibbon" x1="16" y1="16" x2="48" y2="48" gradientUnits="userSpaceOnUse">
+      <stop offset="0%" stop-color="#FFFFFF"/>
+      <stop offset="100%" stop-color="#FFE6CC"/>
     </linearGradient>
   </defs>
-  <rect width="64" height="64" rx="16" fill="url(#fg)"/>
-  <path d="M18 39.5V21h7.5v17.5c0 3.7 2.3 5.9 6.5 5.9s6.5-2.2 6.5-5.9V21H46v18.5C46 47.4 40.4 52 32 52s-14-4.6-14-12.5Z" fill="#FFFFFF"/>
+  <rect width="64" height="64" rx="16" fill="url(#upaBg)"/>
+  <rect x="2" y="2" width="60" height="60" rx="14" stroke="#FFFFFF" stroke-opacity="0.28" stroke-width="1.5"/>
+  <path d="M16 25.5C16 19.7 20.7 15 26.5 15H39" stroke="#FFFFFF" stroke-opacity="0.45" stroke-width="4.5" stroke-linecap="round"/>
+  <path d="M20 26L32 38L44 26" stroke="url(#upaRibbon)" stroke-width="6" stroke-linecap="round" stroke-linejoin="round"/>
+  <path d="M20 38L32 49L44 38" stroke="#FFFFFF" stroke-opacity="0.72" stroke-width="4.5" stroke-linecap="round" stroke-linejoin="round"/>
+  <circle cx="46.5" cy="17.5" r="4.5" fill="#FFFFFF"/>
 </svg>`;
 
 export const ROBOTS_TXT = `User-agent: *
@@ -114,10 +123,39 @@ const SHARED_CSS = `
     --danger-bg: #FEF2F2;
     --danger-border: #FECACA;
 
-    --radius: 18px;
+    --radius-lg: 16px;
+    --radius-md: 12px;
     --radius-sm: 10px;
+    --radius-pill: 999px;
     --mono: ui-monospace, SFMono-Regular, "SF Mono", Menlo, Monaco, Consolas, monospace;
     --sans: system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "PingFang SC", "Hiragino Sans GB", "Microsoft YaHei", sans-serif;
+  }
+
+  /* Scroll-reveal entrance animation (progressive enhancement, never hides content without JS) */
+  html.has-reveal [data-reveal] {
+    opacity: 0;
+    transform: translateY(22px);
+    transition: opacity 0.65s cubic-bezier(0.22, 1, 0.36, 1), transform 0.65s cubic-bezier(0.22, 1, 0.36, 1);
+    will-change: opacity, transform;
+  }
+  html.has-reveal [data-reveal].is-revealed {
+    opacity: 1;
+    transform: translateY(0);
+    will-change: auto;
+  }
+  html.has-reveal [data-reveal-delay="1"] { transition-delay: 80ms; }
+  html.has-reveal [data-reveal-delay="2"] { transition-delay: 160ms; }
+
+  @media (prefers-reduced-motion: reduce) {
+    html.has-reveal [data-reveal] {
+      opacity: 1 !important;
+      transform: none !important;
+      transition: none !important;
+    }
+    .shimmer-text {
+      animation: none !important;
+      background-position: 50% 0 !important;
+    }
   }
 
   *, *::before, *::after { box-sizing: border-box; }
@@ -212,7 +250,7 @@ const SHARED_CSS = `
     font-size: 14px;
     font-weight: 500;
     padding: 8px 12px;
-    border-radius: 9px;
+    border-radius: var(--radius-sm);
     transition: background 0.15s ease, color 0.15s ease;
   }
 
@@ -380,10 +418,28 @@ export function renderHomeHtml(origin: string = SITE_ORIGIN): string {
     }
 
     .hl {
-      background: linear-gradient(135deg, #D95300 0%, #F38020 55%, #FF8A2B 100%);
-      -webkit-background-clip: text;
-      background-clip: text;
+      --speed: 2.8s;
+      --angle: 110deg;
+      --shine-width: 2.2ch;
+      --start-position: 78%;
+      --end-position: 22%;
       color: transparent;
+      background-image: linear-gradient(
+        var(--angle),
+        #C44700 calc(50% - var(--shine-width)),
+        #FFC285 50%,
+        #C44700 calc(50% + var(--shine-width))
+      );
+      background-size: 400% 100%;
+      background-position: var(--start-position) 0;
+      background-clip: text;
+      -webkit-background-clip: text;
+      animation: upa-shimmer var(--speed) ease-in-out infinite both;
+    }
+
+    @keyframes upa-shimmer {
+      0% { background-position: var(--start-position) 0; }
+      72%, 100% { background-position: var(--end-position) 0; }
     }
 
     .lead {
@@ -399,7 +455,7 @@ export function renderHomeHtml(origin: string = SITE_ORIGIN): string {
       background: rgba(255, 255, 255, 0.92);
       backdrop-filter: blur(16px);
       border: 1.5px solid var(--cf-orange-border);
-      border-radius: 20px;
+      border-radius: var(--radius-lg);
       padding: 24px 26px;
       box-shadow:
         0 20px 50px -24px rgba(243, 128, 32, 0.26),
@@ -447,7 +503,7 @@ export function renderHomeHtml(origin: string = SITE_ORIGIN): string {
       color: var(--ink);
       background: #FFFBF7;
       border: 1.5px solid var(--border-strong);
-      border-radius: 12px;
+      border-radius: var(--radius-sm);
       transition: border-color 0.15s ease, box-shadow 0.15s ease, background 0.15s ease;
     }
     .url-input::placeholder { color: #9A928A; }
@@ -468,7 +524,7 @@ export function renderHomeHtml(origin: string = SITE_ORIGIN): string {
       font-family: var(--sans);
       font-size: 15px;
       font-weight: 700;
-      border-radius: 12px;
+      border-radius: var(--radius-sm);
       border: 1px solid transparent;
       cursor: pointer;
       transition: all 0.15s ease;
@@ -495,7 +551,7 @@ export function renderHomeHtml(origin: string = SITE_ORIGIN): string {
       color: var(--ink-secondary);
       background: #FFF8F1;
       border-color: var(--border);
-      border-radius: 9px;
+      border-radius: var(--radius-sm);
     }
     .btn-soft:hover:not(:disabled) {
       color: var(--cf-orange-deep);
@@ -511,7 +567,7 @@ export function renderHomeHtml(origin: string = SITE_ORIGIN): string {
       color: var(--danger);
       background: var(--danger-bg);
       border-color: var(--danger-border);
-      border-radius: 8px;
+      border-radius: var(--radius-sm);
     }
 
     .card-actions {
@@ -574,7 +630,7 @@ export function renderHomeHtml(origin: string = SITE_ORIGIN): string {
       margin-top: 26px;
       background: linear-gradient(135deg, rgba(255, 255, 255, 0.94) 0%, rgba(255, 245, 234, 0.92) 55%, rgba(255, 237, 217, 0.88) 100%);
       border: 1px solid var(--cf-orange-border);
-      border-radius: 22px;
+      border-radius: var(--radius-lg);
       padding: 26px 26px 22px;
       box-shadow: 0 24px 56px -28px rgba(243, 128, 32, 0.24);
       text-align: left;
@@ -633,7 +689,7 @@ export function renderHomeHtml(origin: string = SITE_ORIGIN): string {
     .edge-map-frame {
       background: linear-gradient(180deg, #FFFFFF 0%, #FFF9F2 100%);
       border: 1px solid var(--border);
-      border-radius: 16px;
+      border-radius: var(--radius-md);
       padding: 10px;
       overflow: hidden;
     }
@@ -680,7 +736,7 @@ export function renderHomeHtml(origin: string = SITE_ORIGIN): string {
     .compare-card {
       background: var(--surface);
       border: 1px solid var(--border);
-      border-radius: var(--radius);
+      border-radius: var(--radius-lg);
       padding: 24px;
       display: flex;
       flex-direction: column;
@@ -763,7 +819,7 @@ export function renderHomeHtml(origin: string = SITE_ORIGIN): string {
     .feature-card {
       background: var(--surface);
       border: 1px solid var(--border);
-      border-radius: var(--radius);
+      border-radius: var(--radius-lg);
       padding: 24px;
       box-shadow: 0 8px 24px -18px rgba(28, 25, 23, 0.14);
     }
@@ -771,7 +827,7 @@ export function renderHomeHtml(origin: string = SITE_ORIGIN): string {
     .feature-icon {
       width: 46px;
       height: 46px;
-      border-radius: 13px;
+      border-radius: var(--radius-md);
       background: linear-gradient(135deg, #FFF2E4 0%, #FFE1C2 100%);
       border: 1px solid var(--cf-orange-border);
       display: inline-flex;
@@ -787,7 +843,7 @@ export function renderHomeHtml(origin: string = SITE_ORIGIN): string {
     .docs-banner {
       background: linear-gradient(135deg, #FFF4E8 0%, #FFE8CE 55%, #FFF9F2 100%);
       border: 1.5px solid var(--cf-orange-border);
-      border-radius: 22px;
+      border-radius: var(--radius-lg);
       padding: 30px;
       display: grid;
       grid-template-columns: 1.1fr 1fr;
@@ -845,7 +901,7 @@ export function renderHomeHtml(origin: string = SITE_ORIGIN): string {
     .mini-code {
       margin: 0;
       padding: 18px;
-      border-radius: 14px;
+      border-radius: var(--radius-md);
       background: rgba(255, 255, 255, 0.92);
       border: 1px solid var(--cf-orange-border);
       font-family: var(--mono);
@@ -888,7 +944,7 @@ export function renderHomeHtml(origin: string = SITE_ORIGIN): string {
         font-size: 12px;
       }
 
-      .edge-hero-visual { margin-top: 18px; padding: 18px 16px 16px; border-radius: 18px; }
+      .edge-hero-visual { margin-top: 18px; padding: 18px 16px 16px; border-radius: var(--radius-lg); }
       .edge-visual-top { gap: 12px; margin-bottom: 14px; }
       .edge-visual-title { font-size: 18px; line-height: 1.3; }
       .edge-visual-sub { font-size: 13px; line-height: 1.55; }
@@ -898,10 +954,10 @@ export function renderHomeHtml(origin: string = SITE_ORIGIN): string {
         gap: 8px;
         width: 100%;
       }
-      .stat-chip { padding: 9px 10px; border-radius: 10px; text-align: center; }
+      .stat-chip { padding: 9px 10px; border-radius: var(--radius-md); text-align: center; }
       .stat-num { font-size: 14px; }
       .stat-lbl { font-size: 11px; }
-      .edge-map-frame { padding: 12px 10px; border-radius: 14px; }
+      .edge-map-frame { padding: 12px 10px; border-radius: var(--radius-md); }
       .edge-svg-desktop { display: none; }
       .edge-svg-mobile { display: block; }
 
@@ -911,21 +967,21 @@ export function renderHomeHtml(origin: string = SITE_ORIGIN): string {
       .section-desc { font-size: 14px; }
 
       .compare-grid, .feature-grid { gap: 14px; }
-      .compare-card, .feature-card { padding: 18px 16px; border-radius: 16px; gap: 14px; }
+      .compare-card, .feature-card { padding: 18px 16px; border-radius: var(--radius-lg); gap: 14px; }
       .compare-title { font-size: 16px; }
       .diagram-box { padding: 10px 8px; }
       .compare-points { font-size: 13.5px; }
 
-      .feature-icon { width: 40px; height: 40px; border-radius: 11px; margin-bottom: 12px; }
+      .feature-icon { width: 40px; height: 40px; border-radius: var(--radius-md); margin-bottom: 12px; }
       .feature-card h3 { font-size: 16px; }
       .feature-card p { font-size: 13.5px; }
 
-      .docs-banner { padding: 20px 16px; border-radius: 18px; gap: 18px; }
+      .docs-banner { padding: 20px 16px; border-radius: var(--radius-lg); gap: 18px; }
       .docs-banner h2 { font-size: 20px; }
       .docs-banner p { font-size: 14px; margin-bottom: 14px; }
       .banner-actions { display: grid; grid-template-columns: 1fr; gap: 10px; }
       .btn-link-cf, .btn-link-light { width: 100%; min-height: 44px; }
-      .mini-code { padding: 14px; font-size: 12px; border-radius: 12px; }
+      .mini-code { padding: 14px; font-size: 12px; border-radius: var(--radius-md); }
     }
   </style>
 </head>
@@ -937,7 +993,7 @@ export function renderHomeHtml(origin: string = SITE_ORIGIN): string {
     <section class="hero" id="downloader">
       <div class="container">
         <div class="eyebrow"><span class="pulse-dot" aria-hidden="true"></span>Cloudflare 330+ 边缘节点加速 · 零存储零记录</div>
-        <h1>借力 Cloudflare 边缘网络，<span class="hl">极速下载</span> GitHub Release</h1>
+        <h1>借力 Cloudflare 边缘网络，<span class="hl shimmer-text">极速下载</span> GitHub Release</h1>
         <p class="lead">
           粘贴任意公开 Release 链接，请求自动路由至离你最近的 Cloudflare 边缘节点接力传输，直接流式写入本地硬盘，告别龟速与断流。
         </p>
@@ -991,7 +1047,7 @@ export function renderHomeHtml(origin: string = SITE_ORIGIN): string {
         </div>
 
         <!-- Big Panoramic Cloudflare Global Edge Network Illustration -->
-        <figure class="edge-hero-visual" aria-label="Cloudflare 全球边缘节点流式加速示意图">
+        <figure class="edge-hero-visual" data-reveal aria-label="Cloudflare 全球边缘节点流式加速示意图">
           <div class="edge-visual-top">
             <div>
               <h2 class="edge-visual-title">Cloudflare 全球边缘网络 · 毫秒级就近接力</h2>
@@ -1180,7 +1236,7 @@ export function renderHomeHtml(origin: string = SITE_ORIGIN): string {
       </div>
     </section>
 
-    <section id="compare">
+    <section id="compare" data-reveal>
       <div class="container">
         <div class="section-head">
           <div class="section-kicker">Before &amp; After</div>
@@ -1262,13 +1318,13 @@ export function renderHomeHtml(origin: string = SITE_ORIGIN): string {
 
     <section id="highlights">
       <div class="container">
-        <div class="section-head">
+        <div class="section-head" data-reveal>
           <div class="section-kicker">Why upa</div>
           <h2>专注一件事，把下载体验做到极致</h2>
         </div>
 
         <div class="feature-grid">
-          <article class="feature-card">
+          <article class="feature-card" data-reveal>
             <div class="feature-icon" aria-hidden="true">
               <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="#B84200" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3v12"/><path d="m7 10 5 5 5-5"/><path d="M5 20h14"/></svg>
             </div>
@@ -1276,7 +1332,7 @@ export function renderHomeHtml(origin: string = SITE_ORIGIN): string {
             <p>无需安装任何插件或客户端。桌面端 Chrome / Edge 直接流式写入本地文件，不占内存；Safari 与手机自动走原生下载。</p>
           </article>
 
-          <article class="feature-card">
+          <article class="feature-card" data-reveal data-reveal-delay="1">
             <div class="feature-icon" aria-hidden="true">
               <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="#B84200" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="11" width="18" height="11" rx="2"/><path d="M7 11V7a5 5 0 0 1 10 0v4"/></svg>
             </div>
@@ -1284,7 +1340,7 @@ export function renderHomeHtml(origin: string = SITE_ORIGIN): string {
             <p>纯内存转发不落盘，默认关闭日志记录；私有仓库凭证仅在单次请求中临时透传，用完即焚。</p>
           </article>
 
-          <article class="feature-card">
+          <article class="feature-card" data-reveal data-reveal-delay="2">
             <div class="feature-icon" aria-hidden="true">
               <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="#B84200" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><polyline points="4 17 10 11 4 5"/><line x1="12" y1="19" x2="20" y2="19"/></svg>
             </div>
@@ -1295,7 +1351,7 @@ export function renderHomeHtml(origin: string = SITE_ORIGIN): string {
       </div>
     </section>
 
-    <section>
+    <section data-reveal>
       <div class="container">
         <div class="docs-banner">
           <div>
@@ -1562,6 +1618,24 @@ export function renderHomeHtml(origin: string = SITE_ORIGIN): string {
           cancelBtn.hidden = true;
         }
       });
+
+      // Scroll-reveal fade-in for major modules entering viewport
+      const revealEls = [...document.querySelectorAll('[data-reveal]')];
+      if (revealEls.length > 0 && 'IntersectionObserver' in window) {
+        document.documentElement.classList.add('has-reveal');
+        const observer = new IntersectionObserver(
+          (entries) => {
+            entries.forEach((entry) => {
+              if (entry.isIntersecting) {
+                entry.target.classList.add('is-revealed');
+                observer.unobserve(entry.target);
+              }
+            });
+          },
+          { threshold: 0.1, rootMargin: '0px 0px -36px 0px' }
+        );
+        revealEls.forEach((el) => observer.observe(el));
+      }
     })();
   </script>
 </body>
@@ -1637,7 +1711,7 @@ export function renderDocsHtml(origin: string = SITE_ORIGIN): string {
       gap: 1px;
       background: var(--border);
       border: 1px solid var(--border);
-      border-radius: 14px;
+      border-radius: var(--radius-lg);
       overflow: hidden;
       margin-bottom: 20px;
     }
@@ -1647,7 +1721,7 @@ export function renderDocsHtml(origin: string = SITE_ORIGIN): string {
     .pipe-desc { font-size: 13px; color: var(--ink-secondary); margin: 0; }
 
     .bento-2 { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 16px; }
-    .bento-card { background: var(--surface); border: 1px solid var(--border); border-radius: 16px; padding: 22px; }
+    .bento-card { background: var(--surface); border: 1px solid var(--border); border-radius: var(--radius-lg); padding: 22px; }
     .bento-idx {
       display: inline-block;
       font-family: var(--mono);
@@ -1667,7 +1741,7 @@ export function renderDocsHtml(origin: string = SITE_ORIGIN): string {
     .docs-shell {
       background: rgba(255, 255, 255, 0.94);
       border: 1.5px solid var(--cf-orange-border);
-      border-radius: 18px;
+      border-radius: var(--radius-lg);
       overflow: hidden;
       box-shadow: 0 14px 36px -24px rgba(243, 128, 32, 0.25);
     }
@@ -1686,7 +1760,7 @@ export function renderDocsHtml(origin: string = SITE_ORIGIN): string {
       color: var(--ink-secondary);
       background: transparent;
       border: 1px solid transparent;
-      border-radius: 9px;
+      border-radius: var(--radius-sm);
       padding: 8px 14px;
       min-height: 38px;
       cursor: pointer;
@@ -1716,7 +1790,7 @@ export function renderDocsHtml(origin: string = SITE_ORIGIN): string {
       color: var(--cf-orange-deep);
       background: var(--cf-orange-soft);
       border: 1px solid var(--cf-orange-border);
-      border-radius: 8px;
+      border-radius: var(--radius-sm);
       cursor: pointer;
     }
     .btn-copy-light:hover { background: #FFE6CC; }
@@ -1724,7 +1798,7 @@ export function renderDocsHtml(origin: string = SITE_ORIGIN): string {
     .code-box {
       margin: 0;
       padding: 18px;
-      border-radius: 12px;
+      border-radius: var(--radius-md);
       background: #FFFBF7;
       border: 1px solid var(--border);
       overflow-x: auto;
@@ -1740,7 +1814,7 @@ export function renderDocsHtml(origin: string = SITE_ORIGIN): string {
     .table-wrap {
       background: var(--surface-solid);
       border: 1px solid var(--border);
-      border-radius: 16px;
+      border-radius: var(--radius-lg);
       overflow-x: auto;
     }
     table { width: 100%; border-collapse: collapse; font-size: 14px; text-align: left; }
@@ -1809,7 +1883,7 @@ export function renderDocsHtml(origin: string = SITE_ORIGIN): string {
       </div>
     </div>
 
-    <section id="architecture">
+    <section id="architecture" data-reveal>
       <div class="container">
         <div class="section-kicker">Architecture</div>
         <h2>四阶段边缘流式透传架构</h2>
@@ -1863,7 +1937,7 @@ export function renderDocsHtml(origin: string = SITE_ORIGIN): string {
       </div>
     </section>
 
-    <section id="examples">
+    <section id="examples" data-reveal>
       <div class="container">
         <div class="section-kicker">Examples</div>
         <h2>CLI、upy 与 CI/CD 接入示例</h2>
@@ -1985,7 +2059,7 @@ UPY_PROXY_URL=<span class="tok-s">${safeOrigin}</span> upy release latest</pre>
       </div>
     </section>
 
-    <section id="endpoints">
+    <section id="endpoints" data-reveal>
       <div class="container">
         <div class="section-kicker">API Reference</div>
         <h2>完整端点规格速查表</h2>
@@ -2027,7 +2101,7 @@ UPY_PROXY_URL=<span class="tok-s">${safeOrigin}</span> upy release latest</pre>
       </div>
     </section>
 
-    <section id="faq">
+    <section id="faq" data-reveal>
       <div class="container">
         <div class="section-kicker">FAQ</div>
         <h2>技术常见问题</h2>
@@ -2076,6 +2150,23 @@ UPY_PROXY_URL=<span class="tok-s">${safeOrigin}</span> upy release latest</pre>
           } catch {}
         });
       });
+
+      const revealEls = [...document.querySelectorAll('[data-reveal]')];
+      if (revealEls.length > 0 && 'IntersectionObserver' in window) {
+        document.documentElement.classList.add('has-reveal');
+        const observer = new IntersectionObserver(
+          (entries) => {
+            entries.forEach((entry) => {
+              if (entry.isIntersecting) {
+                entry.target.classList.add('is-revealed');
+                observer.unobserve(entry.target);
+              }
+            });
+          },
+          { threshold: 0.08, rootMargin: '0px 0px -30px 0px' }
+        );
+        revealEls.forEach((el) => observer.observe(el));
+      }
     })();
   </script>
 </body>
