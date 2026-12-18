@@ -4,19 +4,7 @@ import { handleGitHubApiRoute } from './routes/github-api.js';
 import { handlePassthroughRoute } from './routes/passthrough.js';
 import { handleReleaseRoute } from './routes/release.js';
 import { findForbiddenQueryParam, parseAuthorizationHeader } from './security.js';
-
-const USAGE_TEXT = [
-  'upa - Stateless zero-logging GitHub Release proxy',
-  '',
-  'Endpoints:',
-  '  GET|HEAD /r/{owner}/{repo}/{tag}/{filename}         (optional Authorization header)',
-  '  GET|HEAD /r/{owner}/{repo}/latest/{filename}        (optional Authorization header)',
-  '  GET|HEAD /asset/{owner}/{repo}/{asset_id}           (optional Authorization header)',
-  '  GET|HEAD /repos/{owner}/{repo}/releases[/*]         (GitHub Release API drop-in)',
-  '  GET|HEAD /https://github.com/{owner}/{repo}/releases/download/{tag}/{filename}',
-  '  GET|HEAD /https://github.com/{owner}/{repo}/archive/{ref}',
-  '  GET      /healthz',
-].join('\n');
+import { FAVICON_SVG, ROBOTS_TXT, SITEMAP_XML, renderHomeHtml } from './site.js';
 
 export async function handleRequest(
   request: Request,
@@ -42,9 +30,43 @@ export async function handleRequest(
     }
 
     if (url.pathname === '/') {
-      return new Response(method === 'HEAD' ? null : USAGE_TEXT, {
+      return new Response(method === 'HEAD' ? null : renderHomeHtml(url.origin), {
         status: 200,
-        headers: { 'Content-Type': 'text/plain; charset=utf-8' },
+        headers: {
+          'Content-Type': 'text/html; charset=utf-8',
+          'Cache-Control': 'public, max-age=300',
+          'X-Content-Type-Options': 'nosniff',
+        },
+      });
+    }
+
+    if (url.pathname === '/robots.txt') {
+      return new Response(method === 'HEAD' ? null : ROBOTS_TXT, {
+        status: 200,
+        headers: {
+          'Content-Type': 'text/plain; charset=utf-8',
+          'Cache-Control': 'public, max-age=3600',
+        },
+      });
+    }
+
+    if (url.pathname === '/sitemap.xml') {
+      return new Response(method === 'HEAD' ? null : SITEMAP_XML, {
+        status: 200,
+        headers: {
+          'Content-Type': 'application/xml; charset=utf-8',
+          'Cache-Control': 'public, max-age=3600',
+        },
+      });
+    }
+
+    if (url.pathname === '/favicon.svg') {
+      return new Response(method === 'HEAD' ? null : FAVICON_SVG, {
+        status: 200,
+        headers: {
+          'Content-Type': 'image/svg+xml',
+          'Cache-Control': 'public, max-age=86400',
+        },
       });
     }
 

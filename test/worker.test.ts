@@ -2,14 +2,31 @@ import { describe, expect, it, vi } from 'vitest';
 import { handleRequest } from '../src/index.js';
 
 describe('worker router & public passthrough', () => {
-  it('returns 200 on /healthz and /', async () => {
-    const health = await handleRequest(new Request('https://gh.example.com/healthz'));
+  it('returns 200 on /healthz, /, /robots.txt, /sitemap.xml, and /favicon.svg', async () => {
+    const health = await handleRequest(new Request('https://upa.i5lin.top/healthz'));
     expect(health.status).toBe(200);
     expect(await health.json()).toEqual({ status: 'ok' });
 
-    const root = await handleRequest(new Request('https://gh.example.com/'));
+    const root = await handleRequest(new Request('https://upa.i5lin.top/'));
     expect(root.status).toBe(200);
-    expect(await root.text()).toContain('/r/{owner}/{repo}/{tag}/{filename}');
+    expect(root.headers.get('Content-Type')).toContain('text/html');
+    const html = await root.text();
+    expect(html).toContain('<link rel="canonical" href="https://upa.i5lin.top/">');
+    expect(html).toContain('application/ld+json');
+    expect(html).toContain('200 * 1024 * 1024');
+
+    const robots = await handleRequest(new Request('https://upa.i5lin.top/robots.txt'));
+    expect(robots.status).toBe(200);
+    expect(await robots.text()).toContain('Sitemap: https://upa.i5lin.top/sitemap.xml');
+
+    const sitemap = await handleRequest(new Request('https://upa.i5lin.top/sitemap.xml'));
+    expect(sitemap.status).toBe(200);
+    expect(sitemap.headers.get('Content-Type')).toContain('application/xml');
+    expect(await sitemap.text()).toContain('<loc>https://upa.i5lin.top/</loc>');
+
+    const favicon = await handleRequest(new Request('https://upa.i5lin.top/favicon.svg'));
+    expect(favicon.status).toBe(200);
+    expect(favicon.headers.get('Content-Type')).toContain('image/svg+xml');
   });
 
   it('rejects non-GET/HEAD methods with 405', async () => {
