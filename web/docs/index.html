@@ -8,12 +8,19 @@
   <meta name="robots" content="index, follow">
   <meta name="theme-color" content="#F38020">
   <link rel="canonical" href="https://upa.i5lin.top/docs">
+  <link rel="icon" type="image/png" sizes="64x64" href="/favicon.png">
   <link rel="icon" type="image/svg+xml" href="/favicon.svg">
+  <link rel="apple-touch-icon" sizes="180x180" href="/apple-touch-icon.png">
   <meta property="og:type" content="article">
   <meta property="og:site_name" content="upa">
   <meta property="og:url" content="https://upa.i5lin.top/docs">
   <meta property="og:title" content="技术原理与 API 文档 — upa">
   <meta property="og:description" content="无状态零留痕架构、302 重定向防 SSRF、完整 API 端点速查与 CLI/upy 集成示例。">
+  <meta property="og:image" content="https://upa.i5lin.top/og-image.jpg">
+  <meta property="og:image:width" content="1200">
+  <meta property="og:image:height" content="630">
+  <meta name="twitter:card" content="summary_large_image">
+  <meta name="twitter:image" content="https://upa.i5lin.top/og-image.jpg">
   <script type="application/ld+json">{"@context":"https://schema.org","@graph":[{"@type":"TechArticle","headline":"upa 技术原理、API 文档与安全部署指南","url":"https://upa.i5lin.top/docs","description":"详细介绍 upa 基于 Cloudflare Workers 的无状态流式透传架构、302 拦截与鉴权剥离、CLI / upy / Dockerfile 集成示例及自部署方法。","author":{"@type":"Person","name":"AaronConlon"}},{"@type":"FAQPage","mainEntity":[{"@type":"Question","name":"网页端如何做到零内存占用、直接流式存入本地电脑？","acceptedAnswer":{"@type":"Answer","text":"桌面端 Chrome / Edge 优先使用 File System Access API 边读边写入硬盘；Safari / Firefox / 移动端自动降级为浏览器原生流式下载，均不占用网页内存。"}},{"@type":"Question","name":"为什么必须剔除重定向后的 Authorization 头？","acceptedAnswer":{"@type":"Answer","text":"GitHub Asset API 返回的 302 链接已自带临时签名，若继续携带 GitHub Authorization 头会被对象存储拒绝（400/403）。upa 在校验域名白名单后会自动剥离该请求头。"}}]}]}</script>
 </head>
 <body>

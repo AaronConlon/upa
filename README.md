@@ -1,8 +1,23 @@
-# upa
+<p align="center">
+  <img src="./assets/logo.png" alt="upa logo" width="96" height="96" />
+</p>
 
-轻量级、无状态、零留痕的 GitHub Release 中转代理服务，基于 **Cloudflare Workers** 构建，支持公开与私有仓库 Release 附件及源码归档包的高速流式拉取。
+<h1 align="center">upa</h1>
 
-[![Deploy to Cloudflare](https://deploy.workers.cloudflare.com/button)](https://deploy.workers.cloudflare.com/?url=https://github.com/AaronConlon/upa)
+<p align="center">
+  轻量级、无状态、零留痕的 GitHub Release 边缘加速代理，基于 <strong>Cloudflare Workers</strong> 构建。<br/>
+  在线体验与文档：<a href="https://upa.i5lin.top">https://upa.i5lin.top</a> · <a href="https://upa.i5lin.top/docs">技术原理与 API 文档</a>
+</p>
+
+<p align="center">
+  <a href="https://deploy.workers.cloudflare.com/?url=https://github.com/AaronConlon/upa">
+    <img src="https://deploy.workers.cloudflare.com/button" alt="Deploy to Cloudflare" />
+  </a>
+</p>
+
+<p align="center">
+  <img src="./assets/og-image.jpg" alt="upa — GitHub Release Edge Proxy" width="760" />
+</p>
 
 ## 特性
 

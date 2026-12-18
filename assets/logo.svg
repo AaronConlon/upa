@@ -1,22 +1,18 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" fill="none">
   <defs>
-    <linearGradient id="upaBg" x1="6" y1="4" x2="58" y2="60" gradientUnits="userSpaceOnUse">
-      <stop offset="0%" stop-color="#FFA447"/>
-      <stop offset="52%" stop-color="#F38020"/>
-      <stop offset="100%" stop-color="#D44F00"/>
+    <linearGradient id="portalGlow" x1="22" y1="14" x2="44" y2="54" gradientUnits="userSpaceOnUse">
+      <stop offset="0%" stop-color="#FF9436"/>
+      <stop offset="55%" stop-color="#F38020"/>
+      <stop offset="100%" stop-color="#EA580C"/>
     </linearGradient>
-    <linearGradient id="upaRibbon" x1="16" y1="16" x2="48" y2="48" gradientUnits="userSpaceOnUse">
-      <stop offset="0%" stop-color="#FFFFFF"/>
-      <stop offset="100%" stop-color="#FFE6CC"/>
+    <linearGradient id="floorLight" x1="32" y1="48" x2="32" y2="62" gradientUnits="userSpaceOnUse">
+      <stop offset="0%" stop-color="#F38020" stop-opacity="0.34"/>
+      <stop offset="100%" stop-color="#F38020" stop-opacity="0"/>
     </linearGradient>
   </defs>
-  <rect width="64" height="64" rx="16" fill="url(#upaBg)"/>
-  <rect x="2" y="2" width="60" height="60" rx="14" stroke="#FFFFFF" stroke-opacity="0.28" stroke-width="1.5"/>
-  <!-- Upper edge relay arc -->
-  <path d="M16 25.5C16 19.7 20.7 15 26.5 15H39" stroke="#FFFFFF" stroke-opacity="0.45" stroke-width="4.5" stroke-linecap="round"/>
-  <!-- Primary kinetic stream bolt-chevron -->
-  <path d="M20 26L32 38L44 26" stroke="url(#upaRibbon)" stroke-width="6" stroke-linecap="round" stroke-linejoin="round"/>
-  <path d="M20 38L32 49L44 38" stroke="#FFFFFF" stroke-opacity="0.72" stroke-width="4.5" stroke-linecap="round" stroke-linejoin="round"/>
-  <!-- Edge PoP node dot -->
-  <circle cx="46.5" cy="17.5" r="4.5" fill="#FFFFFF"/>
+  <rect x="2" y="2" width="60" height="60" rx="15" fill="#FAFAFA" stroke="#E5E7EB" stroke-width="1.5"/>
+  <path d="M22 49H42L48 61H16L22 49Z" fill="url(#floorLight)"/>
+  <rect x="21" y="15" width="22" height="34" rx="2" fill="url(#portalGlow)"/>
+  <path d="M22 16.5L35 20V46.5L22 49V16.5Z" fill="#FFFFFF" stroke="#E5E7EB" stroke-width="1"/>
+  <path d="M22 16.5L24.2 17.1V48.5L22 49V16.5Z" fill="#E5E7EB"/>
 </svg>

@@ -34,7 +34,20 @@ export async function handleRequest(
         : Response.json({ status: 'ok' });
     }
 
-    if (env?.ASSETS && (url.pathname === '/' || url.pathname === '/docs' || url.pathname === '/docs/' || url.pathname === '/robots.txt' || url.pathname === '/sitemap.xml' || url.pathname === '/favicon.svg' || url.pathname.startsWith('/assets/'))) {
+    if (
+      env?.ASSETS &&
+      (url.pathname === '/' ||
+        url.pathname === '/docs' ||
+        url.pathname === '/docs/' ||
+        url.pathname === '/robots.txt' ||
+        url.pathname === '/sitemap.xml' ||
+        url.pathname === '/favicon.svg' ||
+        url.pathname === '/favicon.png' ||
+        url.pathname === '/apple-touch-icon.png' ||
+        url.pathname === '/logo.png' ||
+        url.pathname === '/og-image.jpg' ||
+        url.pathname.startsWith('/assets/'))
+    ) {
       return env.ASSETS.fetch(request);
     }
 
