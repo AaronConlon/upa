@@ -152,10 +152,6 @@ export function HomePage() {
 
       <section id="highlights">
         <div className="container">
-          <div className="section-head" data-reveal="">
-            <h2>专注一件事，把下载体验做到极致</h2>
-          </div>
-
           <div className="feature-grid">
             <article className="feature-card" data-reveal="">
               <div className="feature-icon" aria-hidden="true">

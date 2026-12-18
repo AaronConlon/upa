@@ -88,16 +88,38 @@ export function Layout({
       <Separator className="bui-separator" />
       <footer>
         <div className="container footer-inner">
-          <div>
-            <strong>upa</strong> · 基于 Cloudflare 全球边缘网络 · MIT License
+          <div className="footer-brand">
+            <strong>upa</strong> · 由{' '}
+            <a
+              className="footer-author"
+              href={AUTHOR_X_URL}
+              target="_blank"
+              rel="noopener noreferrer"
+            >
+              <img src="/author-avatar.jpg" alt="" width={18} height={18} />
+              <span>@aaronconlondev</span>
+            </a>{' '}
+            打造 · 与{' '}
+            <a
+              className="footer-partner"
+              href={UPY_REPO_URL}
+              target="_blank"
+              rel="noopener noreferrer"
+            >
+              upy
+            </a>{' '}
+            协作加速部署 · MIT License
           </div>
           <div className="footer-links">
             <a href="/docs">技术原理与文档</a>
+            <a href={UPY_REPO_URL} target="_blank" rel="noopener noreferrer">
+              upy 协作部署工具
+            </a>
             <a href={REPO_URL} target="_blank" rel="noopener noreferrer">
               GitHub 源码
             </a>
             <a href={DEPLOY_URL} target="_blank" rel="noopener noreferrer">
-              一键部署到 Cloudflare
+              一键部署
             </a>
             <a href="/healthz">服务状态</a>
           </div>
