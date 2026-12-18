@@ -680,17 +680,23 @@ h2 {
 .feature-card h3 { margin: 0 0 8px; font-size: 17px; font-weight: 700; }
 .feature-card p { margin: 0; font-size: 14px; color: var(--ink-secondary); }
 
-/* Light Docs Banner */
+/* Light Docs Banner: full-width stacked layout up to 1440px+ so code never scrolls horizontally */
 .docs-banner {
   background: linear-gradient(135deg, #FFF4E8 0%, #FFE8CE 55%, #FFF9F2 100%);
   border: 1.5px solid var(--cf-orange-border);
   border-radius: var(--radius-lg);
   padding: 30px;
   display: grid;
-  grid-template-columns: 1.1fr 1fr;
-  gap: 24px;
+  grid-template-columns: 1fr;
+  gap: 22px;
   align-items: center;
   box-shadow: 0 18px 40px -26px rgba(243, 128, 32, 0.3);
+}
+
+@media (min-width: 1680px) {
+  .docs-banner {
+    grid-template-columns: 1fr 1.25fr;
+  }
 }
 
 .docs-banner h2 { color: var(--ink); font-size: 24px; margin: 0 0 10px; }
